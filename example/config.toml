@@ -1,0 +1,5 @@
+# Settings for the weather command
+[api]
+url = "https://wttr.in"
+# wttr.in format codes: %l location, %C condition, %t temperature
+format = "%l: %C %t"

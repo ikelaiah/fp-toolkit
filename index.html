@@ -112,6 +112,7 @@ h1{font-size:clamp(38px,5.2vw,54px)}
 .tbl td:first-child a:hover{color:var(--link);text-decoration:underline}
 .tbl code{font-size:14px}
 .mute{color:var(--mute)}
+.tnote{color:var(--mute);font-size:15px;margin:14px 0 0;max-width:860px}
 .term{max-width:860px;background:var(--deep);color:#e9eeff;border:2px solid #b9c6ff;box-shadow:8px 8px 0 #0000002e}
 .term .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#d5d8df;color:#15171f;padding:4px 6px 4px 14px;font:14px "IBM Plex Mono",monospace}
 .term button{font:600 14px "IBM Plex Sans",sans-serif;background:var(--sun);color:#0a1f8a;border:0;min-height:36px;padding:0 14px;cursor:pointer}
@@ -169,21 +170,23 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
         </div>
         <div class="out">
           <h3>Output</h3>
-<pre><span class="p">$</span> ./weather --city Hobart
-[INFO] Fetching weather for Hobart
-{"city":"Hobart","temp_c":17,"sky":"cloudy"}
+<pre><span class="p">&gt;</span> ./weather
+Hobart: Patchy rain nearby +10°C
 
-<span class="p">$</span> ./weather --help
-Usage: weather [options]
-  -c, --city   City name (default: Sydney)
+<span class="p">&gt;</span> ./weather --city "New York"
+New York: Sunny +8°C
 
-<span class="p">$</span> <span class="cur"></span></pre>
-          <small>Sample output. The weather API is a placeholder.</small>
+<span class="p">&gt;</span> cat weather.log
+[2026-12-09 08:41:00.248] [INFO] Fetching weather for Hobart
+[2026-12-09 08:41:01.515] [INFO] Done: HTTP 200
+
+<span class="p">&gt;</span> <span class="cur"></span></pre>
+          <small>Real output from a Windows build on 9 December 2026. The weather is live from wttr.in, so yours will differ.</small>
         </div>
       </div>
-      <div class="status" aria-hidden="true"><span><b>F1</b> Help</span><span><b>F2</b> Save</span><span><b>F9</b> Make</span><span><b>Ctrl+F9</b> Run</span><span id="pos">app.pas</span></div>
+      <div class="status" aria-hidden="true"><span><b>F1</b> Help</span><span><b>F2</b> Save</span><span><b>F9</b> Make</span><span><b>Ctrl+F9</b> Run</span><span id="pos">weather.pas</span></div>
     </div>
-    <p class="note">One small program using cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp. Switch tabs to see its config files.</p>
+    <p class="note">A real program built from cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp. It compiles with FPC 3.2.2 and gets live weather from wttr.in, no API key needed. Switch tabs to see its config files, or get the <a href="https://github.com/ikelaiah/fp-toolkit/tree/main/example">full source on GitHub</a>.</p>
   </div>
 </header>
 
@@ -226,16 +229,18 @@ Usage: weather [options]
       <h3 class="sub">Example: build the weather program</h3>
         <div class="term">
           <div class="bar"><span>terminal</span><button type="button" id="copy">Copy</button></div>
-<pre id="cmds">git clone https://github.com/ikelaiah/cli-fp.git
+<pre id="cmds">git clone https://github.com/ikelaiah/fp-toolkit.git
+git clone https://github.com/ikelaiah/cli-fp.git
 git clone https://github.com/ikelaiah/toml-fp.git
 git clone https://github.com/ikelaiah/dotenv-fp.git
 git clone https://github.com/ikelaiah/simplelog-fp.git
 git clone https://github.com/ikelaiah/request-fp.git
 
-fpc -Fucli-fp/src -Futoml-fp/src -Fudotenv-fp/src \
-    -Fusimplelog-fp/src -Furequest-fp/src \
-    app.pas -oweather</pre>
+cd fp-toolkit/example
+fpc "-Fu../../cli-fp/src" "-Fu../../toml-fp/src" "-Fu../../dotenv-fp/src" "-Fu../../simplelog-fp/src" "-Fu../../request-fp/src" weather.pas
+./weather --city Hobart</pre>
         </div>
+      <p class="tnote">Tested in PowerShell and bash. In cmd, run <code>weather</code> without <code>./</code>. HTTPS calls need the OpenSSL libraries; see request-fp's README.</p>
     </div>
   </section>
 </main>
@@ -305,18 +310,19 @@ const needs = [
 
 const route = [
   ['cli-fp', 'Read the command line', "GetParameterValue('--city', City)"],
-  ['dotenv-fp', 'Load secrets from .env', "Env.GetRequired('API_KEY')"],
-  ['toml-fp', 'Read settings', "Config.GetString(['api', 'url'])"],
-  ['request-fp', 'Call the web API', 'Http.GetWithParams(Url, [...])'],
-  ['simplelog-fp', 'Log what happened', "Log.Info('Fetching %s', [City])"]
+  ['dotenv-fp', 'Default city from .env', "Env.Get('WEATHER_CITY', 'Sydney')"],
+  ['toml-fp', 'Read settings', "Config.GetString(['api', 'url'], 'https://wttr.in')"],
+  ['request-fp', 'Call wttr.in', 'Http.GetWithParams(Url, [...])'],
+  ['simplelog-fp', 'Log each run', "Log.Info('Fetching weather for %s', [City])"]
 ];
 
 const files = {
-  'app.pas': `program Weather;
+  'weather.pas': `program Weather;
 
 {$mode objfpc}{$H+}{$J-}
 
 uses
+  SysUtils,
   CLI.Interfaces, CLI.Application, CLI.Command,
   TOML, DotEnv, SimpleLog, Request;
 
@@ -328,28 +334,42 @@ type
 
 function TWeatherCommand.Execute: Integer;
 var
-  City: string;
+  City, Url: string;
   Config: TTOMLTable;
   Env: TDotEnv;
   Log: TSimpleLog;
   Response: TResponse;
 begin
-  if not GetParameterValue('--city', City) then
-    City := 'Sydney';
+  Result := 1;
+  Log := TSimpleLog.FileLog('weather.log');
 
-  Log := TSimpleLog.Both('weather.log');
   Env := TDotEnv.Create;
-  Env.LoadRequired('.env');
+  Env.Load('.env');
+  if not GetParameterValue('--city', City) then
+    City := Env.Get('WEATHER_CITY', 'Sydney');
 
   Config := ParseTOMLFromFile('config.toml');
   try
-    Log.Info('Fetching weather for %s', [City]);
-    Response := Http.GetWithParams(
-      Config.GetString(['api', 'url']),
-      [KV('q', City), KV('key', Env.GetRequired('API_KEY'))]);
-    Response.RaiseForStatus;
-    WriteLn(Response.Text);
-    Result := 0;
+    try
+      Url := Config.GetString(['api', 'url'], 'https://wttr.in') + '/' +
+        StringReplace(City, ' ', '+', [rfReplaceAll]);
+      Log.Info('Fetching weather for %s', [City]);
+
+      Response := Http.GetWithParams(Url, [
+        KV('format', Config.GetString(['api', 'format'], '3')),
+        KV('m', '')]);
+      Response.RaiseForStatus;
+
+      WriteLn(Trim(Response.Text));
+      Log.Info('Done: HTTP %d', [Response.StatusCode]);
+      Result := 0;
+    except
+      on E: Exception do
+      begin
+        Log.Error('Failed: %s', [E.Message]);
+        WriteLn(StdErr, 'Could not get the weather: ', E.Message);
+      end;
+    end;
   finally
     Config.Free;
   end;
@@ -359,19 +379,18 @@ var
   App: ICLIApplication;
   Main: TWeatherCommand;
 begin
-  Main := TWeatherCommand.Create('', 'Show the weather for a city');
-  Main.AddStringParameter('-c', '--city', 'City name', False, 'Sydney');
+  Main := TWeatherCommand.Create('', 'Show the current weather for a city');
+  Main.AddStringParameter('-c', '--city', 'City name (default: WEATHER_CITY in .env)');
   App := CreateCLIApplication('weather', '1.0.0', Main);
   Halt(App.Execute);
 end.`,
   'config.toml': `# Settings for the weather command
-title = "Weather"
-
 [api]
-url = "https://api.example.com/v1/current"
-timeout = 10`,
-  '.env': `# Keep this file out of version control
-API_KEY=paste-your-key-here`
+url = "https://wttr.in"
+# wttr.in format codes: %l location, %C condition, %t temperature
+format = "%l: %C %t"`,
+  '.env': `# Used when --city is not given
+WEATHER_CITY=Hobart`
 };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
