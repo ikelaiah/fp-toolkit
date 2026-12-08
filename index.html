@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FP Toolkit</title>
-<meta name="description" content="Fourteen open-source Free Pascal libraries for command-line apps, TOML config, .env files, logging, HTTP, JSON, DuckDB, threads, strings, dates and maths.">
+<meta name="description" content="Thirteen open-source Free Pascal libraries for command-line apps, TOML config, .env files, logging, HTTP, JSON, DuckDB, threads, strings, dates and maths.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -99,13 +99,20 @@ h1{font-size:clamp(38px,5.2vw,54px)}
 .ver{font:13px "IBM Plex Mono",monospace;color:var(--mute)}
 #none{color:var(--mute);margin-top:28px}
 .start{background:var(--soft)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px 56px;margin-top:32px;align-items:start}
-.steps{margin:0;padding-left:1.4em}
-.steps li{padding-left:6px;margin-bottom:18px}
-.steps li::marker{font-weight:700;color:var(--link)}
-.steps b{display:block}
-.steps span{color:var(--mute);font-size:16px}
-.term{background:var(--deep);color:#e9eeff;border:2px solid #b9c6ff;box-shadow:8px 8px 0 #0000002e}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:32px}
+.ways h3{font-size:20px}
+.ways p{margin:8px 0 0;font-size:16px;color:var(--mute)}
+.ways code,.tbl code{overflow-wrap:anywhere}
+.sub{font-size:22px;margin:48px 0 14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg)}
+.tbl th{text-align:left;font-weight:600;color:var(--mute);padding:12px 14px;border-bottom:2px solid var(--rule);white-space:nowrap}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:baseline}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl td:first-child a{font:600 15px "IBM Plex Mono",monospace;text-decoration:none;color:var(--ink)}
+.tbl td:first-child a:hover{color:var(--link);text-decoration:underline}
+.tbl code{font-size:14px}
+.mute{color:var(--mute)}
+.term{max-width:860px;background:var(--deep);color:#e9eeff;border:2px solid #b9c6ff;box-shadow:8px 8px 0 #0000002e}
 .term .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#d5d8df;color:#15171f;padding:4px 6px 4px 14px;font:14px "IBM Plex Mono",monospace}
 .term button{font:600 14px "IBM Plex Sans",sans-serif;background:var(--sun);color:#0a1f8a;border:0;min-height:36px;padding:0 14px;cursor:pointer}
 .term pre{margin:0;padding:16px;overflow-x:auto;font-size:14px;line-height:1.7}
@@ -120,9 +127,9 @@ h1{font-size:clamp(38px,5.2vw,54px)}
 .more em{font-style:normal;color:#c9d4ff;font-size:15px;text-align:right}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size:15px;color:#c9d4ff;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 @media(max-width:900px){.route{grid-template-columns:minmax(0,1fr);gap:22px;padding-left:40px}.route::before{left:9px;right:auto;top:10px;bottom:10px;width:4px;height:auto}.route li{padding-top:0}.dot{left:-40px;top:2px}.route p{margin-top:4px}}
-@media(max-width:860px){.panes{grid-template-columns:minmax(0,1fr)}.ed{border-right:0;border-bottom:2px solid #b9c6ff}.code{height:360px}.cols,.endgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.grp h3{padding-bottom:10px}.row{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1;grid-row:2}}
-@media(max-width:600px){body{font-size:16px}.ide{box-shadow:6px 6px 0 #00000059;font-size:13px}.menu{gap:16px}.code{height:320px}.status span:nth-child(n+3){display:none}}
+@media(max-width:860px){.panes{grid-template-columns:minmax(0,1fr)}.ed{border-right:0;border-bottom:2px solid #b9c6ff}.code{height:360px}.endgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.grp h3{padding-bottom:10px}.row{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){body{font-size:16px}.ide{box-shadow:6px 6px 0 #00000059;font-size:13px}.menu{gap:16px}.code{height:320px}.status span:nth-child(n+3){display:none}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
 </style>
 </head>
 <body>
@@ -133,24 +140,24 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
       <div class="links">
         <a href="#stack">How it fits</a>
         <a href="#libraries">Libraries</a>
-        <a href="#get-started">Get started</a>
+        <a href="#get-started">Install</a>
         <a href="https://github.com/ikelaiah">GitHub</a>
       </div>
     </nav>
     <div class="top">
       <div>
         <h1>Modern libraries for Free Pascal</h1>
-        <p class="lede">Fourteen focused, open-source units for command-line apps, config, HTTP, data, threads and everyday chores. Add the source folder, add the unit to <code>uses</code>, and build.</p>
+        <p class="lede">Thirteen focused, open-source units for command-line apps, config, HTTP, data, threads and everyday chores. Add the source folder, add the unit to <code>uses</code>, and build.</p>
         <div class="btns">
           <a class="btn main" href="#get-started">Get started</a>
           <a class="btn" href="#libraries">Browse the libraries</a>
         </div>
       </div>
       <dl class="facts">
-        <div><dt>Libraries</dt><dd>14</dd></div>
+        <div><dt>Libraries</dt><dd>13</dd></div>
         <div><dt>Compiler</dt><dd>Free Pascal 3.2.2+</dd></div>
         <div><dt>IDE</dt><dd>Works in Lazarus</dd></div>
-        <div><dt>Setup</dt><dd>Plain .pas units</dd></div>
+        <div><dt>Package manager</dt><dd>Not needed</dd></div>
       </dl>
     </div>
     <div class="ide" aria-label="Example project open in a text-mode IDE">
@@ -193,7 +200,7 @@ Usage: weather [options]
     <div class="wrap">
       <div class="head">
         <div>
-          <h2>All fourteen libraries</h2>
+          <h2>All thirteen libraries</h2>
           <p class="lede">Each one is its own repository with docs, examples and tests.</p>
         </div>
         <label class="search" for="q">Filter by name or purpose
@@ -207,14 +214,16 @@ Usage: weather [options]
 
   <section class="band start" id="get-started">
     <div class="wrap">
-      <h2>Get started in a few minutes</h2>
-      <div class="cols">
-        <ol class="steps">
-          <li><b>Install Free Pascal 3.2.2 or newer</b><span>Lazarus 4.8+ is optional but handy for the packages and test projects.</span></li>
-          <li><b>Clone the libraries you need</b><span>Each library is independent, so take only what your project uses.</span></li>
-          <li><b>Add each library's <code>src</code> folder to your unit path</b><span>With <code>-Fu</code> on the command line, or in Lazarus under Project Options, Compiler Options, Paths.</span></li>
-          <li><b>Add the units to <code>uses</code> and build</b><span>Unit names are short: <code>TOML</code>, <code>DotEnv</code>, <code>SimpleLog</code>, <code>Request</code>. Each README has the details.</span></li>
-        </ol>
+      <h2>Install without a package manager</h2>
+      <p class="lede">Every library is plain source code. You need Free Pascal 3.2.2 or newer, and Lazarus is optional. There's no registry, build step or global install, and most libraries need nothing beyond what ships with Free Pascal.</p>
+      <div class="ways">
+        <div><h3>Copy the files</h3><p>Drop the <code>.pas</code> files from <code>src</code> into your project folder and add the unit to <code>uses</code>. Quickest for the one- and two-file libraries: dotenv-fp, simplelog-fp, request-fp and argparser-fp.</p></div>
+        <div><h3>Point the compiler at src</h3><p>Clone once and pass <code>-Fu</code> with the library's <code>src</code> folder, or add it in Lazarus under Project Options, Compiler Options, Paths. Updating is a <code>git pull</code>.</p></div>
+        <div><h3>Use the Lazarus package</h3><p>Open the <code>.lpk</code> in the library's <code>packages/lazarus</code> or <code>package/lazarus</code> folder, compile it, and add it to your project's required packages. Every library except request-fp ships one.</p></div>
+      </div>
+      <h3 class="sub">What each library needs</h3>
+      <div class="scroll"><table class="tbl stack"><thead><tr><th>Library</th><th class="num">Files in src</th><th>Unit for uses</th><th>Lazarus package</th><th>Also needs</th></tr></thead><tbody id="needs"></tbody></table></div>
+      <h3 class="sub">Example: build the weather program</h3>
         <div class="term">
           <div class="bar"><span>terminal</span><button type="button" id="copy">Copy</button></div>
 <pre id="cmds">git clone https://github.com/ikelaiah/cli-fp.git
@@ -227,7 +236,6 @@ fpc -Fucli-fp/src -Futoml-fp/src -Fudotenv-fp/src \
     -Fusimplelog-fp/src -Furequest-fp/src \
     app.pas -oweather</pre>
         </div>
-      </div>
     </div>
   </section>
 </main>
@@ -262,7 +270,7 @@ const GH = 'https://github.com/ikelaiah/';
 const groups = [
   { name: 'Build apps', sub: 'Commands, config, secrets and logs', libs: [
     ['cli-fp', 'v1.9.0', 'Type-safe framework for command-line apps with subcommands, parameters and built-in help.', 1],
-    ['argparser-fp', '', 'Lightweight, record-based argument parser for small and medium console programs.', 0],
+    ['argparser-fp', 'v0.7.0', 'Lightweight, record-based argument parser for small and medium console programs.', 0],
     ['toml-fp', 'v1.2.0', 'Parse and write TOML config files.', 0],
     ['dotenv-fp', 'v1.3.0', 'Load .env files with typed getters, validation and interpolation.', 0],
     ['simplelog-fp', 'v1.2.0', 'Console and file logging with rotation, in one unit.', 0]]},
@@ -276,8 +284,23 @@ const groups = [
   { name: 'Everyday tools', sub: 'Strings, dates and maths', libs: [
     ['stringkit-fp', 'v1.9.3', '80+ string operations: case, validation, fuzzy matching, encoding and phonetics.', 1],
     ['chronokit-fp', 'v1.7.0', 'Date and time handling made simple.', 1],
-    ['mathlib-fp', 'v2.17.0', 'Scientific, statistical and engineering maths with no third-party runtime dependencies.', 1],
-    ['tidykit-fp', 'v0.1.8', 'One unified interface for common operations, inspired by Boost.', 0]]}
+    ['mathlib-fp', 'v2.17.0', 'Scientific, statistical and engineering maths with no third-party runtime dependencies.', 1]]}
+];
+
+const needs = [
+  ['cli-fp', 13, 'CLI.Application', 'plus CLI.Command, CLI.Interfaces', 1, ''],
+  ['argparser-fp', 2, 'ArgParser', '', 1, ''],
+  ['toml-fp', 4, 'TOML', '', 1, ''],
+  ['dotenv-fp', 1, 'DotEnv', '', 1, ''],
+  ['simplelog-fp', 1, 'SimpleLog', '', 1, ''],
+  ['request-fp', 2, 'Request', '', 0, 'OpenSSL, for HTTPS only'],
+  ['simplejson-fp', 7, 'SimpleJSON', '', 1, ''],
+  ['duckdb-fp', 4, 'DuckDB.Wrapper', '', 1, 'The DuckDB library (DLL or .so) on your program\'s path'],
+  ['threadpool-fp', 5, 'ThreadPool.Simple', '', 1, 'cthreads first in uses on Linux and macOS'],
+  ['threadsafecollections-fp', 7, 'ThreadSafeCollections.List', '', 1, 'cthreads first in uses on Linux and macOS'],
+  ['stringkit-fp', 22, 'StringKit', '', 1, ''],
+  ['chronokit-fp', 9, 'ChronoKit', '', 1, ''],
+  ['mathlib-fp', 56, 'AlgebraLib.DenseMatrices', 'one unit per area', 1, '']
 ];
 
 const route = [
@@ -400,6 +423,9 @@ document.getElementById('route').innerHTML = route.map(([n, role, snip]) =>
 const cat = document.getElementById('cat');
 cat.innerHTML = groups.map(g => `<div class="grp"><h3>${g.name}<span>${g.sub}</span></h3><div>${g.libs.map(([n, v, d, docs]) =>
   `<div class="row" data-s="${esc((n + ' ' + d + ' ' + g.name + ' ' + g.sub).toLowerCase())}"><span class="nm"><a href="${GH + n}">${n}</a></span><p>${esc(d)}</p><span class="meta">${v ? `<span class="ver">${v}</span>` : ''}${docs ? `<a href="https://ikelaiah.github.io/${n}/">Docs</a>` : ''}<a href="${GH + n}">Repo</a></span></div>`).join('')}</div></div>`).join('');
+
+document.getElementById('needs').innerHTML = needs.map(([n, f, u, note, pkg, extra]) =>
+  `<tr><td data-l="Library"><a href="${GH + n}">${n}</a></td><td class="num" data-l="Files in src">${f}</td><td data-l="Unit for uses"><code>${esc(u)}</code>${note ? ` <span class="mute">${esc(note)}</span>` : ''}</td><td data-l="Lazarus package">${pkg ? 'Yes' : 'No'}</td><td data-l="Also needs">${extra ? esc(extra) : '<span class="mute">Nothing else</span>'}</td></tr>`).join('');
 
 const q = document.getElementById('q');
 const none = document.getElementById('none');
