@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FP Toolkit</title>
-<meta name="description" content="Thirteen open-source Free Pascal libraries for command-line apps, TOML config, .env files, logging, HTTP, JSON, DuckDB, threads, strings, dates and maths.">
+<meta name="description" content="Fourteen open-source Free Pascal libraries for command-line apps, TOML and YAML config, .env files, logging, HTTP, JSON, DuckDB, threads, strings, dates and maths.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -91,6 +91,7 @@ h1{font-size:clamp(38px,5.2vw,54px)}
 .grp h3 span{display:block;color:var(--mute);font:400 15px/1.45 "IBM Plex Sans",sans-serif;letter-spacing:0;margin-top:6px}
 .row{display:grid;grid-template-columns:minmax(0,15.5rem) minmax(0,1fr) auto;gap:4px 24px;padding:14px 0;border-top:1px solid var(--rule);align-items:baseline}
 .row:last-child{border-bottom:1px solid var(--rule)}
+.grp[hidden],.row[hidden]{display:none}
 .row .nm{font:600 16px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
 .row .nm a{text-decoration:none;color:var(--ink)}
 .row .nm a:hover{color:var(--link);text-decoration:underline}
@@ -148,14 +149,14 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
     <div class="top">
       <div>
         <h1>Modern libraries for Free Pascal</h1>
-        <p class="lede">Thirteen focused, open-source units for command-line apps, config, HTTP, data, threads and everyday chores. Add the source folder, add the unit to <code>uses</code>, and build.</p>
+        <p class="lede">Fourteen focused, open-source units for command-line apps, config, HTTP, data, threads and everyday chores. Add the source folder, add the unit to <code>uses</code>, and build.</p>
         <div class="btns">
           <a class="btn main" href="#get-started">Get started</a>
           <a class="btn" href="#libraries">Browse the libraries</a>
         </div>
       </div>
       <dl class="facts">
-        <div><dt>Libraries</dt><dd>13</dd></div>
+        <div><dt>Libraries</dt><dd>14</dd></div>
         <div><dt>Compiler</dt><dd>Free Pascal 3.2.2+</dd></div>
         <div><dt>IDE</dt><dd>Works in Lazarus</dd></div>
         <div><dt>Package manager</dt><dd>Not needed</dd></div>
@@ -203,7 +204,7 @@ New York: Sunny +8°C
     <div class="wrap">
       <div class="head">
         <div>
-          <h2>All thirteen libraries</h2>
+          <h2>All fourteen libraries</h2>
           <p class="lede">Each one is its own repository with docs, examples and tests.</p>
         </div>
         <label class="search" for="q">Filter by name or purpose
@@ -277,6 +278,7 @@ const groups = [
     ['cli-fp', 'v1.9.0', 'Type-safe framework for command-line apps with subcommands, parameters and built-in help.', 1],
     ['argparser-fp', 'v0.7.0', 'Lightweight, record-based argument parser for small and medium console programs.', 0],
     ['toml-fp', 'v1.2.0', 'Parse and write TOML config files.', 0],
+    ['yaml-fp', 'v1.1.3', 'Read and write YAML 1.2.2 config files with typed lookups and support for anchors and aliases.', 1],
     ['dotenv-fp', 'v1.3.0', 'Load .env files with typed getters, validation and interpolation.', 0],
     ['simplelog-fp', 'v1.2.0', 'Console and file logging with rotation, in one unit.', 0]]},
   { name: 'Data and web', sub: 'HTTP, JSON and analytics', libs: [
@@ -296,6 +298,7 @@ const needs = [
   ['cli-fp', 13, 'CLI.Application', 'plus CLI.Command, CLI.Interfaces', 1, ''],
   ['argparser-fp', 2, 'ArgParser', '', 1, ''],
   ['toml-fp', 4, 'TOML', '', 1, ''],
+  ['yaml-fp', 10, 'YAML', '', 1, 'fcl-json for optional JSON conversion'],
   ['dotenv-fp', 1, 'DotEnv', '', 1, ''],
   ['simplelog-fp', 1, 'SimpleLog', '', 1, ''],
   ['request-fp', 2, 'Request', '', 0, 'OpenSSL, for HTTPS only'],
