@@ -8,13 +8,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+try {
+  const t = localStorage.getItem('fp-theme');
+  if (t) document.documentElement.dataset.theme = t;
+  if (!sessionStorage.getItem('fp-boot') && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.documentElement.classList.add('boot');
+} catch (e) {}
+</script>
 <style>
 /* VOICE occasion: the front door of a developer toolkit, confident and practical
    IDEA Free Pascal's blue text-mode IDE, open on a small project built from the libraries
-   PICTURE an IDE window with app.pas, config.toml and .env tabs beside a run output pane
+   PICTURE a working IDE window: Run replays a recorded build, menus and tabs respond
+   MOTION the pointer inverts character cells; the headline boots up from shade blocks
    COLOUR IDE blue band, white ground, lemon yellow for highlights and the main button
    TYPE IBM Plex Sans 700 + IBM Plex Sans, IBM Plex Mono for code only
-   LAYOUT laptop: title row with facts at right, IDE full width beneath; phone: title, IDE, facts */
+   LAYOUT full-width title, facts strip, IDE; then pinned code walkthrough and a list with an example panel */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1030);--ink:light-dark(#0f1533,#e8ebfa);--mute:light-dark(#4b5478,#a9b1d6);--rule:light-dark(#dde2f3,#262e60);--soft:light-dark(#f1f4fd,#11194a);--band:light-dark(#1d3ec2,#152f9f);--deep:light-dark(#0a1f8a,#08165c);--link:light-dark(#1d3ec2,#a9bbff);--sun:#ffd84d;--cyan:#86e8e8;--pink:#ffb3dc}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -28,76 +36,159 @@ code,pre{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
 h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-size:clamp(28px,3.4vw,38px)}
 .lede{color:var(--mute);max-width:62ch;margin:12px 0 0}
-.hero{background:var(--band);color:#fff;padding-top:20px}
+::selection{background:var(--sun);color:#0a1f8a}
+input{caret-color:var(--link)}
+a{text-underline-offset:.18em}
+.hero{background:var(--band);color:#fff;padding:0}
 .hero a{color:#fff}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-bottom:clamp(28px,5vw,56px)}
+.stage{position:relative;overflow:clip;isolation:isolate;padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) clamp(28px,3.4vw,44px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.stage>.wrap{position:relative;z-index:1}
+.cells{position:absolute;inset:0;z-index:0;margin:0;overflow:hidden;font:14px/22px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#ffffff17;white-space:pre;user-select:none;pointer-events:none}
+.inv{position:absolute;inset:0;padding:inherit;z-index:2;background:var(--sun);color:#0a1f8a;pointer-events:none;user-select:none;clip-path:path("M0 0z")}
+.inv .cells{color:#0a1f8a3d}
+.hero .inv :is(a,.lede,.facts dt){color:#0a1f8a}
+.inv>.wrap{position:relative;z-index:1}
+.inv .mark i,.inv .btn.main{background:#0a1f8a;border-color:#0a1f8a;color:var(--sun)}
+.inv .btn{border-color:#0a1f8a}
+.inv .facts,.inv .facts div{border-color:#0a1f8a66}
+.inv .hov{text-decoration:underline!important}
+#boot{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.boot .stage>.wrap h1{clip-path:inset(-10% 100% -10% 0);animation:boot-safe 0s 3s forwards}
+@keyframes boot-safe{to{clip-path:none}}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-bottom:clamp(28px,4.4vw,56px)}
 .mark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none;margin-right:auto}
 .mark i{font-style:normal;font:600 15px "IBM Plex Mono",monospace;background:var(--sun);color:#0a1f8a;padding:3px 7px}
 nav .links{display:flex;flex-wrap:wrap;gap:4px 20px}
-nav .links a{text-decoration:none;opacity:.9;padding:10px 0}
-nav .links a:hover{opacity:1;text-decoration:underline}
-.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:36px}
-h1{font-size:clamp(38px,5.2vw,54px)}
-.hero .lede{color:#dbe3ff;font-size:18px}
+nav .links a{text-decoration:none;padding:10px 0}
+nav .links a:hover{text-decoration:underline}
+h1{font-size:clamp(44px,8vw,96px);line-height:.98;letter-spacing:-.035em}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px 48px;margin:clamp(20px,2.4vw,30px) 0 clamp(24px,2.6vw,34px)}
+.hero .lede{color:#dbe3ff;font-size:18px;margin:0;max-width:60ch;flex:1 1 420px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.top .btns{margin:0}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;font-weight:600;text-decoration:none;border:2px solid #fff;color:#fff}
-.btn.main{background:var(--sun);border-color:var(--sun);color:#0a1f8a}
+.hero .btn.main,.btn.main{background:var(--sun);border-color:var(--sun);color:#0a1f8a}
+.hero .inv .btn.main{background:#0a1f8a;border-color:#0a1f8a;color:var(--sun)}
 .btn:hover{filter:brightness(1.08)}
-.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.facts{margin:0;display:grid;gap:0;border-top:1px solid #ffffff40}
-.facts div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #ffffff40}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible,pre:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main .band:not(.start) :is(a,button,input):focus-visible,.start :is(a):focus-visible{outline-color:var(--link)}
+.facts{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 32px;border-top:1px solid #ffffff40;border-bottom:1px solid #ffffff40;font-size:16px}
+.facts div{display:flex;gap:10px;padding:10px 0}
 .facts dt{color:#c9d4ff}
-.facts dd{margin:0;font-weight:600;text-align:right}
-.ide{background:var(--deep);color:#e9eeff;box-shadow:12px 12px 0 #00000059;border:2px solid #b9c6ff;font:14px/1.6 "IBM Plex Mono",ui-monospace,monospace;margin-bottom:12px}
-.menu,.status{background:#d5d8df;color:#15171f;display:flex;gap:22px;padding:4px 14px;white-space:nowrap;overflow:hidden}
-.menu b,.status b{color:#b3141f;font-weight:600}
-.panes{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
-.ed{border-right:2px solid #b9c6ff}
-.tabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:2px solid #b9c6ff;overflow-x:auto}
+.facts dd{margin:0;font-weight:600}
+.shell{padding:0 max(5vw,16px,env(safe-area-inset-right,0px)) clamp(32px,5vw,72px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.ide{position:relative;background:var(--deep);color:#e9eeff;box-shadow:12px 12px 0 #00000059;border:2px solid #b9c6ff;font:14px/1.6 "IBM Plex Mono",ui-monospace,monospace;margin-bottom:12px;scrollbar-color:#7d8fd6 #08165c}
+.ide button:focus-visible{outline-offset:-3px}
+.ide .menu button:focus-visible,.ide .pop button:focus-visible{outline-color:#0a1f8a}
+.menu,.status{background:#d5d8df;color:#15171f;display:flex;white-space:nowrap;overflow:hidden}
+.menu{padding:0 4px;overflow-x:auto;scrollbar-width:none}
+.status{gap:22px;padding:4px 14px}
+.status #pos{margin-left:auto}
+.menu b,.status b,.pop b{color:#b3141f;font-weight:600}
+.menu button{font:inherit;color:inherit;background:none;border:0;padding:6px 11px;min-height:34px;cursor:pointer;flex:none}
+.menu button:hover,.menu button[aria-expanded=true]{background:#0a1f8a;color:#fff}
+.menu button:hover b,.menu button[aria-expanded=true] b{color:var(--sun)}
+.pop{position:absolute;z-index:6;top:34px;min-width:230px;background:#d5d8df;color:#15171f;border:2px solid #15171f;padding:4px 0;box-shadow:8px 8px 0 #00000059}
+.pop[hidden]{display:none}
+.pop button{font:inherit;color:inherit;background:none;border:0;width:100%;min-height:34px;padding:4px 14px;display:flex;justify-content:space-between;gap:28px;text-align:left;cursor:pointer;white-space:nowrap}
+.pop button:hover,.pop button:focus{background:#0a1f8a;color:#fff;outline:0}
+.pop button:hover b,.pop button:focus b{color:var(--sun)}
+.pop span+span{opacity:.75}
+.panes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.ed{border-right:2px solid #b9c6ff;position:relative}
+.tabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:2px solid #b9c6ff;overflow-x:auto;height:54px}
 .tabs button{font:inherit;color:#c9d4ff;background:transparent;border:2px solid transparent;border-bottom:0;padding:6px 14px;min-height:40px;cursor:pointer}
 .tabs button[aria-selected=true]{color:#0a1f8a;background:var(--sun);font-weight:600}
 .tabs button:hover:not([aria-selected=true]){color:#fff;border-color:#b9c6ff66}
 .code{margin:0;height:430px;overflow:auto;padding:12px 0;counter-reset:l;tab-size:2}
-.code .ln{display:block;min-height:1.6em;padding-right:16px;white-space:pre}
-.code .ln::before{counter-increment:l;content:counter(l);display:inline-block;width:3.2em;padding-right:1em;text-align:right;color:#7d8fd6;user-select:none}
+.ln{display:block;min-height:1.6em;padding-right:16px;white-space:pre}
+.ln::before{counter-increment:l;content:counter(l);display:inline-block;width:3.2em;padding-right:1em;text-align:right;color:#7d8fd6;user-select:none}
 .k{color:var(--sun);font-weight:600}
 .s{color:var(--cyan)}
 .c{color:#93a3dd;font-style:italic}
 .n{color:var(--pink)}
 .out{display:flex;flex-direction:column}
-.out h3{font:600 14px "IBM Plex Mono",monospace;letter-spacing:0;padding:16px 16px 8px;border-bottom:2px solid #b9c6ff;margin:0;color:#c9d4ff}
-.out pre{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.outbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px 0 16px;height:54px;border-bottom:2px solid #b9c6ff}
+.outbar h2{font:600 14px "IBM Plex Mono",monospace;letter-spacing:0;color:#c9d4ff}
+.run{display:inline-flex;align-items:center;gap:9px;font:600 14px "IBM Plex Mono",monospace;background:var(--sun);color:#0a1f8a;border:0;min-height:38px;padding:0 14px;cursor:pointer}
+.run:hover{background:#ffe588}
+.run:active{translate:0 1px}
+.run svg{width:11px;height:12px;fill:currentColor}
+.ide .outbar .run:focus-visible{outline-color:#fff;outline-offset:2px}
+.out pre{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;height:372px;overflow:auto}
 .out .p{color:var(--sun)}
+.out .dim{color:#a8b6ec}
 .cur{display:inline-block;width:.6em;height:1.1em;vertical-align:-.15em;background:#e9eeff;animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.cur{animation:none}html{scroll-behavior:auto}}
-.out small{display:block;padding:10px 16px 14px;color:#a8b6ec;font:13px/1.5 "IBM Plex Sans",sans-serif}
-.note{color:#c9d4ff;font-size:14px;margin:18px 0 0}
-.route{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;position:relative}
-.route::before{content:"";position:absolute;left:9px;right:9px;top:9px;height:4px;background:var(--band)}
-.route li{position:relative;padding-top:38px}
-.dot{position:absolute;top:0;left:0;width:22px;height:22px;border-radius:50%;background:var(--sun);border:4px solid var(--band)}
-.route h3{font-size:20px}
-.route h3 a{text-decoration:none}
-.route h3 a:hover{text-decoration:underline}
-.route p{margin:6px 0 10px;color:var(--mute);font-size:16px}
-.route code{display:block;background:var(--soft);border-left:3px solid var(--sun);padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.out small{display:block;padding:8px 16px 10px;color:#a8b6ec;font:13px/1.4 "IBM Plex Sans",sans-serif}
+.make{position:absolute;z-index:4;left:50%;top:54%;translate:-50% -50%;width:min(380px,calc(100% - 32px));background:#d5d8df;color:#15171f;padding:8px;box-shadow:12px 12px 0 #00000073}
+.make[hidden]{display:none}
+.make>div{border:4px double #15171f;padding:14px 16px 12px}
+.make strong{position:absolute;top:0;left:50%;translate:-50% 0;background:#d5d8df;padding:0 10px}
+.make dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+.make dd{margin:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.make .bar{height:14px;margin:12px 0 8px;background:repeating-conic-gradient(#0a1f8a66 0 25%,#0000 0 50%) 0 0/4px 4px}
+.make .bar i{display:block;height:100%;width:100%;background:#0a1f8a;transform-origin:0 0;transform:scaleX(0)}
+.make p{margin:0;text-align:center;font-weight:600}
+.make.ok p{background:#0a1f8a;color:var(--sun)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{color:#c9d4ff;font-size:14px;margin:18px 0 0;max-width:110ch}
+.walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:0 56px;margin-top:32px}
+.walk figure{grid-column:2;grid-row:1;margin:0;position:sticky;top:max(24px,calc(50vh - 290px));height:min(580px,calc(100vh - 48px));align-self:start;background:var(--deep);color:#e9eeff;border:2px solid #b9c6ff;box-shadow:12px 12px 0 #0000002e;font:13px/22px "IBM Plex Mono",ui-monospace,monospace;display:flex;flex-direction:column}
+.walk figcaption{background:#d5d8df;color:#15171f;padding:4px 14px;display:flex;justify-content:space-between;gap:16px}
+.walk pre{margin:0;padding:14px 0;flex:1;overflow:hidden;counter-reset:l;position:relative}
+.walk .ln{white-space:pre-wrap;padding:0 14px 0 3.6em;min-height:1lh;position:relative}
+.walk .ln::before{position:absolute;left:0;width:2.9em;padding:0}
+.walk.on .ln:not(.lit){color:#8c9bd8}
+.walk.on .ln:not(.lit) span{color:inherit;font-weight:400}
+.walk .ln.lit,.walk .ln.lit span,.walk .ln.lit::before{color:#0a1f8a}
+.walk .ln.lit{background:var(--sun)}
+.walk ol{list-style:none;margin:0;padding:0 0 0 46px;grid-column:1;grid-row:1;position:relative}
+.walk ol::before{content:"";position:absolute;left:9px;top:23vh;bottom:23vh;width:4px;background:var(--rule)}
+.walk li{position:relative;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+.walk li::before{content:"";position:absolute;left:-46px;top:calc(50% - 11px);width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--rule)}
+.walk li.past::before,.walk li.now::before{border-color:var(--link)}
+.walk li.now::before{background:var(--sun)}
+.walk h3{font-size:clamp(22px,2.3vw,28px)}
+.walk li p{margin:8px 0 0;color:var(--mute);max-width:40ch}
+.walk li a{align-self:start;margin-top:10px;font:600 15px "IBM Plex Mono",monospace}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px}
-.search{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
-.search input{font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--rule);padding:10px 12px;min-height:46px;width:min(320px,100%)}
+.search{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute);position:relative}
+.search input{font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--rule);padding:10px 44px 10px 12px;min-height:46px;width:min(320px,100%)}
+.search input::placeholder{color:var(--mute);opacity:1}
 .search input:focus{border-color:var(--band)}
-.grp{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:0 32px;margin-top:36px}
-.grp h3{font-size:19px;padding-top:14px;color:var(--link)}
-.grp h3 span{display:block;color:var(--mute);font:400 15px/1.45 "IBM Plex Sans",sans-serif;letter-spacing:0;margin-top:6px}
-.row{display:grid;grid-template-columns:minmax(0,15.5rem) minmax(0,1fr) auto;gap:4px 24px;padding:14px 0;border-top:1px solid var(--rule);align-items:baseline}
+kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid currentColor;padding:1px 7px}
+.search kbd{position:absolute;right:12px;bottom:12px;pointer-events:none}
+.search:focus-within kbd{visibility:hidden}
+.lib{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 40px;align-items:start;margin-top:28px}
+.grp{margin-bottom:34px}
+.grp h3{font-size:19px;color:var(--link);margin-bottom:12px}
+.grp h3 span{color:var(--mute);font:400 15px/1.45 "IBM Plex Sans",sans-serif;letter-spacing:0;margin-left:10px}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,15.2rem) minmax(0,1fr) auto;gap:4px 20px;padding:13px 12px;margin:0 -12px;border-top:1px solid var(--rule);align-items:baseline}
 .row:last-child{border-bottom:1px solid var(--rule)}
 .grp[hidden],.row[hidden]{display:none}
 .row .nm{font:600 16px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
 .row .nm a{text-decoration:none;color:var(--ink)}
-.row .nm a:hover{color:var(--link);text-decoration:underline}
-.row p{margin:0;font-size:16px;color:var(--mute)}
+.row .nm a::after{content:"";position:absolute;inset:0}
+.row p{margin:0;font-size:16px;line-height:1.45;color:var(--mute)}
 .row .meta{display:flex;gap:14px;font-size:14px;white-space:nowrap;align-items:baseline}
+.row .meta :is(a,button){position:relative;z-index:1}
+.row .eg{display:none;font:inherit;color:var(--link);background:none;border:0;padding:8px 0;margin:-8px 0;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
 .ver{font:13px "IBM Plex Mono",monospace;color:var(--mute)}
+@media(min-width:1001px){.row.sel,.row.sel :is(a,p,.ver){color:#fff}.row.sel{background:var(--band);border-color:var(--band)}.row.sel+.row{border-color:var(--band)}main .band .row.sel a:focus-visible{outline-color:var(--sun)}}
+.peek{position:sticky;top:24px;margin-top:34px;background:var(--deep);color:#e9eeff;border:2px solid #b9c6ff;box-shadow:12px 12px 0 #0000002e;font:13px/1.65 "IBM Plex Mono",ui-monospace,monospace}
+.peek .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#d5d8df;color:#15171f;padding:4px 6px 4px 14px;font-size:14px}
+.peek .bar button{font:600 14px "IBM Plex Sans",sans-serif;background:#0a1f8a;color:#fff;border:0;min-height:34px;padding:0 14px;cursor:pointer}
+.peek .bar button:focus-visible{outline-color:#0a1f8a}
+.peek pre,.inl pre{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.peek .res{border-top:2px solid #b9c6ff;min-height:8.2em}
+.peek #peek-code{min-height:19em}
+.peek .p,.inl .p{color:var(--sun)}
+.peek .cap{min-height:4.1em}
+.peek .cap,.inl .cap{margin:0;padding:0 16px 14px;color:#a8b6ec;font:14px/1.45 "IBM Plex Sans",sans-serif}
+.inl{grid-column:1/-1;margin-top:10px;background:var(--deep);color:#e9eeff;font:13px/1.6 "IBM Plex Mono",ui-monospace,monospace;position:relative;z-index:1}
+.inl pre+pre{padding-top:0}
+.inl .cap{color:#a8b6ec!important}
 #none{color:var(--mute);margin-top:28px}
 .start{background:var(--soft)}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:32px}
@@ -128,27 +219,31 @@ h1{font-size:clamp(38px,5.2vw,54px)}
 .more a:hover span{text-decoration:underline}
 .more em{font-style:normal;color:#c9d4ff;font-size:15px;text-align:right}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size:15px;color:#c9d4ff;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-@media(max-width:900px){.route{grid-template-columns:minmax(0,1fr);gap:22px;padding-left:40px}.route::before{left:9px;right:auto;top:10px;bottom:10px;width:4px;height:auto}.route li{padding-top:0}.dot{left:-40px;top:2px}.route p{margin-top:4px}}
-@media(max-width:860px){.panes{grid-template-columns:minmax(0,1fr)}.ed{border-right:0;border-bottom:2px solid #b9c6ff}.code{height:360px}.endgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.grp h3{padding-bottom:10px}.row{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1;grid-row:2}}
-@media(max-width:600px){body{font-size:16px}.ide{box-shadow:6px 6px 0 #00000059;font-size:13px}.menu{gap:16px}.code{height:320px}.status span:nth-child(n+3){display:none}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
+@media(max-width:1000px){.lib{grid-template-columns:minmax(0,1fr)}.peek{display:none}.row .eg{display:inline-block}.row{margin:0;padding-inline:0}}
+@media(min-width:1001px){.inl{display:none}}
+@media(max-width:860px){.panes{grid-template-columns:minmax(0,1fr)}.ed{border-right:0;border-bottom:2px solid #b9c6ff}.code{height:360px}.out pre{height:330px}.endgrid{grid-template-columns:minmax(0,1fr)}.walk{grid-template-columns:minmax(0,1fr);margin-top:24px}.walk figure{grid-column:1;grid-row:1;top:0;height:44vh;z-index:2;font-size:12px;line-height:20px;box-shadow:0 8px 0 var(--bg)}.walk ol{grid-row:2}.walk li{min-height:46vh}.walk ol::before{top:23vh;bottom:23vh}}
+@media(max-height:480px){.walk figure{position:static;height:300px}.walk li{min-height:0;padding:20px 0}.walk ol::before{top:40px;bottom:40px}}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){body{font-size:16px}.hero .lede{font-size:17px;flex-basis:100%}.facts{display:grid;grid-template-columns:auto auto;gap:0 20px;font-size:14px;padding:6px 0}.facts div{display:block;padding:5px 0}.ide{box-shadow:6px 6px 0 #00000059;font-size:13px}.menu button{min-height:42px;padding-inline:10px}.menu .wide{display:none}.pop{top:42px}.pop button{min-height:42px}.code{height:320px}.status span:nth-child(n+3):not(#pos){display:none}.grp h3 span{display:block;margin:6px 0 0}.row{grid-template-columns:minmax(0,1fr)}.row p{grid-row:auto}.row .meta{gap:20px}.search,.search input{width:100%}.search kbd{display:none}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cur{animation:none}}
 </style>
 </head>
 <body>
-<header class="hero band">
-  <div class="wrap">
-    <nav>
-      <a class="mark" href="#top" id="top"><i>fp</i>FP Toolkit</a>
-      <div class="links">
-        <a href="#stack">How it fits</a>
-        <a href="#libraries">Libraries</a>
-        <a href="#get-started">Install</a>
-        <a href="https://github.com/ikelaiah">GitHub</a>
-      </div>
-    </nav>
-    <div class="top">
-      <div>
-        <h1>Modern libraries for Free Pascal</h1>
+<header class="hero">
+  <div class="stage" id="stage">
+    <pre class="cells" aria-hidden="true"></pre>
+    <div class="wrap">
+      <nav>
+        <a class="mark" href="#top" id="top"><i>fp</i>FP Toolkit</a>
+        <div class="links">
+          <a href="#stack">How it fits</a>
+          <a href="#libraries">Libraries</a>
+          <a href="#get-started">Install</a>
+          <a href="https://github.com/ikelaiah">GitHub</a>
+        </div>
+      </nav>
+      <h1>Modern libraries for Free Pascal</h1>
+      <div class="top">
         <p class="lede">Fourteen focused, open-source units for command-line apps, config, HTTP, data, threads and everyday chores. Add the source folder, add the unit to <code>uses</code>, and build.</p>
         <div class="btns">
           <a class="btn main" href="#get-started">Get started</a>
@@ -162,33 +257,32 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
         <div><dt>Package manager</dt><dd>Not needed</dd></div>
       </dl>
     </div>
-    <div class="ide" aria-label="Example project open in a text-mode IDE">
-      <div class="menu" aria-hidden="true"><span><b>F</b>ile</span><span><b>E</b>dit</span><span><b>S</b>earch</span><span><b>R</b>un</span><span><b>C</b>ompile</span><span><b>D</b>ebug</span><span><b>T</b>ools</span><span><b>O</b>ptions</span><span><b>W</b>indow</span><span><b>H</b>elp</span></div>
+  </div>
+  <div class="shell"><div class="wrap">
+    <div class="ide" id="ide" role="group" aria-label="Example project open in a text-mode IDE">
+      <div class="menu" role="menubar" aria-label="IDE menu" id="menu"></div>
+      <div class="pop" role="menu" id="pop" hidden></div>
       <div class="panes">
         <div class="ed">
           <div class="tabs" role="tablist" aria-label="Project files" id="tabs"></div>
           <pre class="code" id="code" role="tabpanel" tabindex="0"></pre>
+          <div class="make" id="make" aria-hidden="true" hidden><strong>Compiling</strong><div>
+            <dl><dt>Main file</dt><dd>weather.pas</dd><dt>Compiling</dt><dd id="mk-file"></dd><dt>Files</dt><dd id="mk-n"></dd></dl>
+            <div class="bar"><i id="mk-bar"></i></div>
+            <p id="mk-msg"></p>
+          </div></div>
         </div>
         <div class="out">
-          <h3>Output</h3>
-<pre><span class="p">&gt;</span> ./weather
-Hobart: Patchy rain nearby +10°C
-
-<span class="p">&gt;</span> ./weather --city "New York"
-New York: Sunny +8°C
-
-<span class="p">&gt;</span> cat weather.log
-[2026-12-09 08:41:00.248] [INFO] Fetching weather for Hobart
-[2026-12-09 08:41:01.515] [INFO] Done: HTTP 200
-
-<span class="p">&gt;</span> <span class="cur"></span></pre>
-          <small>Real output from a Windows build on 9 December 2026. The weather is live from wttr.in, so yours will differ.</small>
+          <div class="outbar"><h2>Output</h2><button type="button" class="run" id="run"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg><span>Run</span></button></div>
+          <pre id="out" tabindex="0" aria-label="Program output"></pre>
+          <small>Recorded from a real Windows build on 12 December 2026. The weather is live from wttr.in, so yours will differ.</small>
         </div>
       </div>
-      <div class="status" aria-hidden="true"><span><b>F1</b> Help</span><span><b>F2</b> Save</span><span><b>F9</b> Make</span><span><b>Ctrl+F9</b> Run</span><span id="pos">weather.pas</span></div>
+      <div class="status" aria-hidden="true"><span><b>F9</b> Run</span><span><b>/</b> Find a library</span><span id="pos">weather.pas</span></div>
+      <div class="sr" role="status" id="say"></div>
     </div>
-    <p class="note">A real program built from cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp. It compiles with FPC 3.2.2 and gets live weather from wttr.in, no API key needed. Switch tabs to see its config files, or get the <a href="https://github.com/ikelaiah/fp-toolkit/tree/main/example">full source on GitHub</a>.</p>
-  </div>
+    <p class="note">A real program built from cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp. It compiles with FPC 3.2.2 and gets live weather from wttr.in, no API key needed. Press Run to replay the build, or get the <a href="https://github.com/ikelaiah/fp-toolkit/tree/main/example">full source on GitHub</a>.</p>
+  </div></div>
 </header>
 
 <main>
@@ -196,7 +290,13 @@ New York: Sunny +8°C
     <div class="wrap">
       <h2>Five libraries cover a whole command-line app</h2>
       <p class="lede">The weather command above uses one library per job. Each works on its own, and they don't depend on each other.</p>
-      <ol class="route" id="route"></ol>
+      <div class="walk" id="walk">
+        <figure aria-label="weather.pas, with the lines for the current step highlighted">
+          <figcaption><span>weather.pas</span><span id="walk-lib"></span></figcaption>
+          <pre id="walk-code"></pre>
+        </figure>
+        <ol id="route"></ol>
+      </div>
     </div>
   </section>
 
@@ -208,11 +308,21 @@ New York: Sunny +8°C
           <p class="lede">Each one is its own repository with docs, examples and tests.</p>
         </div>
         <label class="search" for="q">Filter by name or purpose
-          <input id="q" type="search" placeholder="json, threads, dates…" autocomplete="off">
+          <input id="q" type="search" placeholder="json, threads, dates…" autocomplete="off"><kbd aria-hidden="true">/</kbd>
         </label>
       </div>
-      <div id="cat"></div>
-      <p id="none" hidden>No library matches that. Try a broader word, such as “text” or “data”.</p>
+      <div class="lib">
+        <div>
+          <div id="cat"></div>
+          <p id="none" hidden>No library matches that. Try a broader word, such as “text” or “data”.</p>
+        </div>
+        <aside class="peek" id="peek" aria-label="Example for the highlighted library">
+          <div class="bar"><span id="peek-name"></span><button type="button" id="peek-copy">Copy</button></div>
+          <pre id="peek-code"></pre>
+          <pre class="res" id="peek-res"></pre>
+          <p class="cap" id="peek-cap"></p>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -282,7 +392,7 @@ const groups = [
     ['dotenv-fp', 'v1.3.0', 'Load .env files with typed getters, validation and interpolation.', 0],
     ['simplelog-fp', 'v1.2.0', 'Console and file logging with rotation, in one unit.', 0]]},
   { name: 'Data and web', sub: 'HTTP, JSON and analytics', libs: [
-    ['request-fp', 'v1.5.0', 'High-level HTTP client with a clean API and no memory leaks.', 1],
+    ['request-fp', 'v1.5.1', 'High-level HTTP client with a clean API and no memory leaks.', 1],
     ['simplejson-fp', 'v1.1.0', 'Friendly JSON reading and writing with automatic memory management.', 0],
     ['duckdb-fp', 'v1.5.5.1', 'DuckDB wrapper with easy queries and DataFrame-like results.', 0]]},
   { name: 'Concurrency', sub: 'Parallel work without the pain', libs: [
@@ -312,12 +422,29 @@ const needs = [
 ];
 
 const route = [
-  ['cli-fp', 'Read the command line', "GetParameterValue('--city', City)"],
-  ['dotenv-fp', 'Default city from .env', "Env.Get('WEATHER_CITY', 'Sydney')"],
-  ['toml-fp', 'Read settings', "Config.GetString(['api', 'url'], 'https://wttr.in')"],
-  ['request-fp', 'Call wttr.in', 'Http.GetWithParams(Url, [...])'],
-  ['simplelog-fp', 'Log each run', "Log.Info('Fetching weather for %s', [City])"]
+  ['cli-fp', 'Read the command line', 'Declare a --city option once and get parsing, validation and a help screen.'],
+  ['dotenv-fp', 'Fall back to .env', 'No --city given? Read WEATHER_CITY, with a default if that is missing too.'],
+  ['toml-fp', 'Load the settings', 'The address and output format live in config.toml, so you can change them without a rebuild.'],
+  ['request-fp', 'Call the API', 'One call sends the request with its parameters, and a bad status raises an exception.'],
+  ['simplelog-fp', 'Log each run', 'Every run records what it did, or why it failed, with a timestamp.']
 ];
+
+const examples = {
+  "cli-fp": ["CLI.Interfaces, CLI.Application, CLI.Command", "Who: string;", "if not GetParameterValue('--name', Who) then\n  Who := 'World';\nWriteLn('Hello, ', Who, '!');", "./demo --name Ada", "Hello, Ada!", "Goes in your command's Execute method."],
+  "argparser-fp": ["ArgParser", "Args: TArgParser;", "Args.Init;\nArgs.AddInteger('c', 'count', 'How many', 5);\nArgs.ParseCommandLine;\nWriteLn('Count: ', Args.GetInteger('count'));", "./demo --count 3", "Count: 3", ""],
+  "toml-fp": ["TOML", "Config: TTOMLTable;", "Config := ParseTOML('server = { port = 8080 }');\nWriteLn(Config.GetInteger(['server', 'port'], 80));\nWriteLn(Config.GetString(['server', 'host'], 'localhost'));", "./demo", "8080\nlocalhost", "There is no host in the config, so you get the default."],
+  "yaml-fp": ["YAML", "Doc: TYAMLDocument;", "Doc := ParseYAML('server: {port: 8080}');\nWriteLn(Doc.GetInteger(['server', 'port'], 80));", "./demo", "8080", ""],
+  "dotenv-fp": ["DotEnv", "Env: TDotEnv;", "Env := TDotEnv.Create;\nEnv.Load('.env');\nWriteLn('Port: ', Env.GetInt('APP_PORT', 8080));", "./demo", "Port: 3000", "With APP_PORT=3000 in .env."],
+  "simplelog-fp": ["SimpleLog", "Log: TSimpleLog;", "Log := TSimpleLog.Both('app.log');\nLog.Info('User %s logged in', ['Ada']);", "./demo", "[2026-12-12 10:52:06.670] [INFO] User Ada logged in", "Also written to app.log."],
+  "request-fp": ["Request", "Response: TResponse;", "Response := Http.Get('https://example.com');\nResponse.RaiseForStatus;\nWriteLn('HTTP ', Response.StatusCode);", "./demo", "HTTP 200", ""],
+  "simplejson-fp": ["SimpleJSON", "Json: IJSONObject;", "Json := TJSON.Parse('{\"name\":\"Pascal\",\"age\":50}').AsObject;\nWriteLn(Json['name'].AsString, ' is ', Json['age'].AsInteger);", "./demo", "Pascal is 50", ""],
+  "duckdb-fp": ["DuckDB.Wrapper, DuckDB.DataFrame", "DB: TDuckDBConnection;\n    Sales: TDuckFrame;", "DB := TDuckDBConnection.Create;\nSales := DB.Query('SELECT * FROM read_csv(''sales.csv'')');\nSales.Print;", "./demo", "", "Compiled but not run here. It needs the DuckDB library and your own sales.csv."],
+  "threadpool-fp": ["ThreadPool.Simple", "I: Integer;", "for I := 1 to 3 do\n  GlobalThreadPool.Queue(@ProcessItem, I);\nGlobalThreadPool.WaitForAll;", "./demo", "Processed item 1\nProcessed item 2\nProcessed item 3", "ProcessItem is your own procedure. Order can vary between runs."],
+  "threadsafecollections-fp": ["ThreadSafeCollections.List", "Numbers: specialize TThreadSafeList<Integer>;\n    Number: Integer;", "Numbers := specialize TThreadSafeList<Integer>.Create(@IntegerComparer);\nNumbers.AddRange([30, 10, 20]);\nNumbers.Sort;\nfor Number in Numbers do Write(Number, ' ');", "./demo", "10 20 30", ""],
+  "stringkit-fp": ["StringKit", "", "WriteLn(TStringKit.ToSnakeCase('HelloWorld'));\nWriteLn(TStringKit.LevenshteinDistance('kitten', 'sitting'));", "./demo", "hello_world\n3", "The 3 is the edit distance between the two words."],
+  "chronokit-fp": ["ChronoKit", "Due: TDateTime;", "Due := TChronoKit.AddBusinessDays(EncodeDate(2026, 12, 11), 5);\nWriteLn(TChronoKit.FormatDateTime(Due, 'yyyy-mm-dd'));", "./demo", "2026-12-18", "Five working days after Friday 11 December 2026."],
+  "mathlib-fp": ["AlgebraLib.DenseMatrices, AlgebraLib.DenseSolvers", "A, B, X: IDenseDoubleMatrix;", "A := TDenseDoubleMatrix.FromArray([[2.0, 1.0], [1.0, 3.0]]);\nB := TDenseDoubleMatrix.FromArray([[3.0], [5.0]]);\nX := Solve(A, B);\nWriteLn(X[0, 0]:0:2, ' ', X[1, 0]:0:2);", "./demo", "0.80 1.40", "Solves 2x + y = 3 and x + 3y = 5."]
+};
 
 const files = {
   'weather.pas': `program Weather;
@@ -422,7 +549,9 @@ const code = document.getElementById('code');
 const pos = document.getElementById('pos');
 const names = Object.keys(files);
 tabs.innerHTML = names.map((f, i) => `<button type="button" role="tab" id="tab-${i}" aria-controls="code" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(f)}</button>`).join('');
+let current = 0;
 const show = i => {
+  current = i;
   const f = names[i];
   code.innerHTML = files[f].split('\n').map(l => `<span class="ln">${hl(l, langOf(f))}</span>`).join('');
   code.scrollTop = 0;
@@ -439,15 +568,219 @@ tabs.addEventListener('keydown', e => {
 });
 show(0);
 
-document.getElementById('route').innerHTML = route.map(([n, role, snip]) =>
-  `<li><span class="dot"></span><h3><a href="${GH + n}">${n}</a></h3><p>${role}</p><code>${esc(snip)}</code></li>`).join('');
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const into = el => el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+
+/* Output pane: everything printed here was recorded from a real build and run. */
+const BUILD = ['weather.pas', 'cli.interfaces.pas', 'cli.application.pas', 'cli.console.pas', 'cli.internal.text.pas', 'cli.internal.help.pas', 'cli.internal.parametervalues.pas', 'cli.internal.completion.pas', 'cli.internal.completionscripts.pas', 'cli.validation.pas', 'cli.command.pas', 'cli.parameter.pas', 'TOML.pas', 'TOML.Types.pas', 'TOML.Parser.pas', 'TOML.Serializer.pas', 'DotEnv.pas', 'SimpleLog.pas', 'Request.pas'];
+const FPC = { cmd: 'fpc "-Fu../../*/src" weather.pas', out: '12025 lines compiled, 2.6 sec', make: true };
+const RUNS = [
+  { cmd: './weather', out: 'Hobart: Patchy rain nearby +15°C' },
+  { cmd: './weather --city "New York"', out: 'New York: Patchy rain nearby +8°C' },
+  { cmd: 'cat weather.log', out: `[2026-12-12 10:54:28.036] [INFO] Fetching weather for Hobart
+[2026-12-12 10:54:29.164] [INFO] Done: HTTP 200
+[2026-12-12 10:54:29.221] [INFO] Fetching weather for New York
+[2026-12-12 10:54:30.371] [INFO] Done: HTTP 200` }
+];
+const HELP = { cmd: './weather --help', out: `weather version 1.0.0
+
+Usage: weather [options]
+
+Show the current weather for a city
+
+Options:
+  -c, --city <text>  City name (default: WEATHER_CITY in .env)
+
+Global options:
+  -h, --help                  Show this help message
+  -v, --version               Show version information
+      --help-complete         Show the full reference for every command
+      --completion-file       Print a Bash completion script
+      --completion-file-pwsh  Print a PowerShell completion script` };
+const KEYS = `F9      Compile and run
+/       Jump to the library filter
+← →     Switch tabs or menus
+↑ ↓     Move inside a menu
+Esc     Close a menu`;
+
+const outEl = $('out'), runBtn = $('run'), make = $('make');
+const CUR = '<span class="cur"></span>';
+const block = s => `<span class="p">&gt;</span> ${esc(s.cmd)}\n${s.make ? `<span class="dim">${esc(s.out)}</span>` : esc(s.out)}\n\n`;
+const paint = html => { outEl.innerHTML = html; outEl.scrollTop = outEl.scrollHeight; };
+const idle = html => paint(html + `<span class="p">&gt;</span> ${CUR}`);
+idle(RUNS.map(block).join(''));
+outEl.scrollTop = 0;
+
+let job = null;
+const label = t => { runBtn.lastElementChild.textContent = t; };
+const play = async steps => {
+  if (job) { job.skip = true; job.wake(); return; }
+  const me = job = { skip: calm.matches, wake() {} };
+  const wait = ms => me.skip ? null : new Promise(r => { const t = setTimeout(r, ms); me.wake = () => { clearTimeout(t); r(); }; });
+  label('Skip');
+  let done = '';
+  for (const s of steps) {
+    const p = done + '<span class="p">&gt;</span> ';
+    for (let i = 0; i <= s.cmd.length && !me.skip; i++) { paint(p + esc(s.cmd.slice(0, i)) + CUR); await wait(26); }
+    paint(p + esc(s.cmd) + '\n' + CUR);
+    if (s.make && !me.skip) {
+      make.className = 'make'; make.hidden = false; $('mk-msg').textContent = 'Please wait';
+      for (let i = 0; i < BUILD.length && !me.skip; i++) {
+        $('mk-file').textContent = BUILD[i];
+        $('mk-n').textContent = `${i + 1} of ${BUILD.length}`;
+        $('mk-bar').style.transform = `scaleX(${(i + 1) / BUILD.length})`;
+        await wait(i === BUILD.length - 1 ? 180 : 45 + (i * 37) % 50);
+      }
+      if (!me.skip) { make.classList.add('ok'); $('mk-msg').textContent = 'Compile successful'; await wait(650); }
+      make.hidden = true;
+    } else await wait(380);
+    const lines = s.out.split('\n');
+    for (let i = 1; i < lines.length && !me.skip; i++) { paint(p + esc(s.cmd) + '\n' + esc(lines.slice(0, i).join('\n')) + '\n' + CUR); await wait(90); }
+    done += block(s);
+    paint(done + CUR);
+    await wait(320);
+  }
+  idle(done);
+  $('say').textContent = 'Finished. ' + steps.map(s => s.out.split('\n')[0]).join('. ');
+  label('Run');
+  job = null;
+};
+const runAll = () => { into($('ide').querySelector('.panes')); play([FPC, ...RUNS]); };
+const print = step => { into(outEl); if (job) { job.skip = true; job.wake(); setTimeout(print, 60, step); } else play([step]); };
+runBtn.addEventListener('click', () => play([FPC, ...RUNS]));
+
+/* Menu bar */
+const copyText = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } };
+const go = id => { $(id).scrollIntoView(); history.replaceState(null, '', '#' + id); };
+const theme = t => {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  try { t ? localStorage.setItem('fp-theme', t) : localStorage.removeItem('fp-theme'); } catch (e) {}
+};
+const findLib = () => { $('q').focus({ preventScroll: true }); $('libraries').scrollIntoView(); };
+const copyFile = async () => {
+  const f = names[current];
+  $('say').textContent = pos.textContent = await copyText(files[f]) ? 'Copied ' + f : 'Copy blocked by the browser';
+};
+const MENUS = [
+  ['File', names.map((f, i) => [f, '', () => show(i)])],
+  ['Edit', [['Copy this file', '', copyFile]], 1],
+  ['Search', [['Find a library', '/', findLib]], 1],
+  ['Run', [['Compile and run', 'F9', runAll], ['weather --help', '', () => print(HELP)]]],
+  ['Options', [['Light theme', '', () => theme('light')], ['Dark theme', '', () => theme('dark')], ['Match my system', '', () => theme('')], ['Replay intro', '', () => { scrollTo({ top: 0, behavior: 'instant' }); boot(); }]]],
+  ['Window', [['How it fits', '', () => go('stack')], ['Libraries', '', () => go('libraries')], ['Install', '', () => go('get-started')]]],
+  ['Help', [['Keyboard shortcuts', '', () => print({ cmd: 'help', out: KEYS })], ['cli-fp docs', '', () => { location.href = 'https://ikelaiah.github.io/cli-fp/'; }]]]
+];
+const menu = $('menu'), pop = $('pop');
+const hot = t => /^[A-Z]/.test(t) ? `<span><b>${esc(t[0])}</b>${esc(t.slice(1))}</span>` : `<span>${esc(t)}</span>`;
+menu.innerHTML = MENUS.map(([n, , wide], i) => `<button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="${i ? -1 : 0}"${wide ? ' class="wide"' : ''}>${hot(n)}</button>`).join('');
+const heads = [...menu.children];
+let open = -1;
+const closeMenu = refocus => {
+  if (open < 0) return;
+  const h = heads[open];
+  h.setAttribute('aria-expanded', false); pop.hidden = true; open = -1;
+  if (refocus) h.focus({ preventScroll: true });
+};
+const openMenu = (i, focusItem) => {
+  closeMenu();
+  open = i;
+  const h = heads[i], ide = $('ide');
+  h.setAttribute('aria-expanded', true);
+  pop.setAttribute('aria-label', MENUS[i][0]);
+  pop.innerHTML = MENUS[i][1].map(([t, key]) => `<button type="button" role="menuitem" tabindex="-1">${hot(t)}${key ? `<span>${key}</span>` : ''}</button>`).join('');
+  pop.hidden = false;
+  pop.style.left = Math.max(0, Math.min(h.getBoundingClientRect().left - ide.getBoundingClientRect().left - ide.clientLeft, ide.clientWidth - pop.offsetWidth)) + 'px';
+  if (focusItem) pop.firstElementChild.focus();
+};
+const stepHead = (i, d) => { const s = heads.filter(h => h.offsetParent); return heads.indexOf(s[(s.indexOf(heads[i]) + d + s.length) % s.length]); };
+menu.addEventListener('click', e => {
+  const i = heads.indexOf(e.target.closest('button'));
+  if (i < 0) return;
+  open === i ? closeMenu() : openMenu(i, e.detail === 0);
+});
+menu.addEventListener('pointerover', e => {
+  const i = heads.indexOf(e.target.closest('button'));
+  if (e.pointerType === 'mouse' && open >= 0 && i >= 0 && i !== open) openMenu(i);
+});
+menu.addEventListener('keydown', e => {
+  const i = heads.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); openMenu(i, true); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    const n = stepHead(i, e.key === 'ArrowRight' ? 1 : -1), was = open >= 0;
+    heads.forEach((h, j) => { h.tabIndex = j === n ? 0 : -1; });
+    heads[n].focus();
+    if (was) openMenu(n);
+  }
+});
+pop.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const act = MENUS[open][1][[...pop.children].indexOf(b)][2];
+  closeMenu(true);
+  act();
+});
+pop.addEventListener('pointermove', e => {
+  const b = e.target.closest('button');
+  if (b && e.pointerType === 'mouse' && document.activeElement !== b) b.focus({ preventScroll: true });
+});
+pop.addEventListener('keydown', e => {
+  const items = [...pop.children], i = items.indexOf(document.activeElement);
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1 + items.length, Home: 0, End: items.length - 1 }[e.key];
+  if (to !== undefined) { e.preventDefault(); items[to % items.length].focus(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); openMenu(stepHead(open, e.key === 'ArrowRight' ? 1 : -1), true); }
+  else if (e.key === 'Tab') closeMenu(true);
+});
+document.addEventListener('pointerdown', e => { if (open >= 0 && !e.target.closest('#menu,#pop')) closeMenu(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && open >= 0) closeMenu(true);
+  else if (e.key === 'F9' && !e.altKey && !e.shiftKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) runAll(); }
+  else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) { e.preventDefault(); findLib(); }
+});
 
 const cat = document.getElementById('cat');
 cat.innerHTML = groups.map(g => `<div class="grp"><h3>${g.name}<span>${g.sub}</span></h3><div>${g.libs.map(([n, v, d, docs]) =>
-  `<div class="row" data-s="${esc((n + ' ' + d + ' ' + g.name + ' ' + g.sub).toLowerCase())}"><span class="nm"><a href="${GH + n}">${n}</a></span><p>${esc(d)}</p><span class="meta">${v ? `<span class="ver">${v}</span>` : ''}${docs ? `<a href="https://ikelaiah.github.io/${n}/">Docs</a>` : ''}<a href="${GH + n}">Repo</a></span></div>`).join('')}</div></div>`).join('');
+  `<div class="row" data-n="${n}" data-s="${esc((n + ' ' + d + ' ' + g.name + ' ' + g.sub).toLowerCase())}"><span class="nm"><a href="${GH + n}">${n}</a></span><p>${esc(d)}</p><span class="meta">${v ? `<span class="ver">${v}</span>` : ''}${docs ? `<a href="https://ikelaiah.github.io/${n}/">Docs</a>` : ''}<a href="${GH + n}">Repo</a><button type="button" class="eg" aria-expanded="false">Example</button></span></div>`).join('')}</div></div>`).join('');
 
 document.getElementById('needs').innerHTML = needs.map(([n, f, u, note, pkg, extra]) =>
   `<tr><td data-l="Library"><a href="${GH + n}">${n}</a></td><td class="num" data-l="Files in src">${f}</td><td data-l="Unit for uses"><code>${esc(u)}</code>${note ? ` <span class="mute">${esc(note)}</span>` : ''}</td><td data-l="Lazarus package">${pkg ? 'Yes' : 'No'}</td><td data-l="Also needs">${extra ? esc(extra) : '<span class="mute">Nothing else</span>'}</td></tr>`).join('');
+
+/* Example panel: every snippet was compiled with FPC 3.2.2, and the results are recorded. */
+const exCode = n => { const [u, v, b] = examples[n]; return `uses ${u};\n${v ? `\nvar ${v}\n` : ''}\n${b}`; };
+const exHtml = n => exCode(n).split('\n').map(l => hl(l, lang.pas)).join('\n');
+const exRes = n => { const [, , , cmd, res] = examples[n]; return res ? `<span class="p">&gt;</span> ${esc(cmd)}\n${esc(res)}` : ''; };
+const peek = n => {
+  if ($('peek-name').textContent === n) return;
+  const cap = examples[n][5];
+  $('peek-name').textContent = n;
+  $('peek-code').innerHTML = exHtml(n);
+  $('peek-res').innerHTML = exRes(n) || '<span class="dim">No recorded output</span>';
+  $('peek-cap').textContent = cap;
+  $('peek-copy').textContent = 'Copy';
+  cat.querySelectorAll('.row').forEach(r => r.classList.toggle('sel', r.dataset.n === n));
+};
+const overRow = e => { const r = e.target.closest('.row'); if (r) peek(r.dataset.n); };
+cat.addEventListener('pointerover', overRow);
+cat.addEventListener('focusin', overRow);
+peek('cli-fp');
+$('peek-copy').addEventListener('click', async () => { $('peek-copy').textContent = await copyText(exCode($('peek-name').textContent)) ? 'Copied' : 'Copy blocked'; });
+cat.addEventListener('click', e => {
+  const b = e.target.closest('.eg');
+  if (!b) return;
+  const row = b.closest('.row'), n = row.dataset.n;
+  let box = row.querySelector('.inl');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'inl';
+    box.hidden = true;
+    const res = exRes(n), cap = examples[n][5];
+    box.innerHTML = `<pre>${exHtml(n)}</pre>${res ? `<pre>${res}</pre>` : ''}${cap ? `<p class="cap">${esc(cap)}</p>` : ''}`;
+    row.append(box);
+  }
+  box.hidden = !box.hidden;
+  b.setAttribute('aria-expanded', !box.hidden);
+});
 
 const q = document.getElementById('q');
 const none = document.getElementById('none');
@@ -463,6 +796,8 @@ q.addEventListener('input', () => {
     grp.hidden = vis === 0; if (vis) any = true;
   }
   none.hidden = any;
+  const first = words.length && cat.querySelector('.grp:not([hidden]) .row:not([hidden])');
+  if (first) peek(first.dataset.n);
 });
 
 const copy = document.getElementById('copy');
@@ -472,6 +807,213 @@ copy.addEventListener('click', () => {
   const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Press Ctrl+C'); };
   try { navigator.clipboard.writeText(pre.textContent).then(() => done('Copied'), fallback); } catch (e) { fallback(); }
 });
+
+/* Hero: a grid of character cells. The pointer inverts the cells under it, like a
+   text-mode mouse cursor. .inv is an inverted copy of the stage, clipped to lit cells. */
+const stage = $('stage');
+const grid = stage.querySelector('.cells');
+const inv = document.createElement('div');
+inv.className = 'inv';
+inv.inert = true;
+inv.setAttribute('aria-hidden', 'true');
+inv.append(...[...stage.children].map(n => n.cloneNode(true)));
+inv.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+stage.append(inv);
+const realLinks = [...stage.querySelectorAll(':scope > .wrap a')], invLinks = [...inv.querySelectorAll('a')];
+
+const strip = groups.flatMap(g => g.libs.map(l => l[0])).join('  ') + '  ';
+const CH = 22;
+let CW = 8.4, cols = 0, rows = 0;
+const layout = () => {
+  const probe = document.createElement('span');
+  probe.textContent = 'x'.repeat(100);
+  grid.replaceChildren(probe);
+  CW = probe.getBoundingClientRect().width / 100 || 8.4;
+  cols = Math.ceil(stage.clientWidth / CW);
+  rows = Math.ceil(stage.clientHeight / CH);
+  const long = strip.repeat(Math.ceil(cols / strip.length) + 1);
+  const text = Array.from({ length: rows }, (_, r) => { const o = (r * 47) % strip.length; return long.slice(o, o + cols); }).join('\n');
+  grid.textContent = text;
+  inv.querySelector('.cells').textContent = text;
+};
+const noise = (c, r) => { const n = Math.sin(c * 127.1 + r * 311.7) * 43758.5453; return n - Math.floor(n); };
+const lit = new Map();
+let ptr = null, last = null, moved = 0, frame = 0, clip = '', sweeping = 0, booting = false;
+const stamp = (x, y, now) => {
+  const R = Math.max(36, Math.min(48, stage.clientWidth * .1));
+  for (let r = Math.max(0, Math.floor((y - R) / CH)); r <= Math.min(rows - 1, (y + R) / CH); r++)
+    for (let c = Math.max(0, Math.floor((x - R) / CW)); c <= Math.min(cols, (x + R) / CW); c++) {
+      const d = Math.hypot((c + .5) * CW - x, (r + .5) * CH - y) / R, n = noise(c, r);
+      if (d < .9 + n * .1) lit.set(r * 1000 + c, now + 90 + n * 380);
+    }
+};
+const draw = now => {
+  frame = 0;
+  if (now - moved > 500) release(); // fade out once the pointer rests
+  if (ptr) {
+    const from = last || ptr, n = Math.min(12, Math.ceil(Math.hypot(ptr.x - from.x, ptr.y - from.y) / 30)) || 1;
+    for (let i = 1; i <= n; i++) stamp(from.x + (ptr.x - from.x) * i / n, from.y + (ptr.y - from.y) * i / n, now);
+    last = ptr;
+  }
+  const byRow = {};
+  for (const [k, t] of lit) t < now ? lit.delete(k) : (byRow[k / 1000 | 0] ||= []).push(k % 1000);
+  let d = '';
+  for (const r in byRow) {
+    const cs = byRow[r].sort((a, b) => a - b);
+    for (let i = 0; i < cs.length; i++) {
+      const s = cs[i];
+      while (cs[i + 1] === cs[i] + 1) i++;
+      d += `M${(s * CW).toFixed(1)} ${r * CH}H${((cs[i] + 1) * CW).toFixed(1)}V${(+r + 1) * CH}H${(s * CW).toFixed(1)}z`;
+    }
+  }
+  d ||= 'M0 0z';
+  if (d !== clip) inv.style.clipPath = `path("${clip = d}")`;
+  if (ptr || lit.size) kick();
+};
+const kick = () => { frame ||= requestAnimationFrame(draw); };
+const aim = (x, y) => { ptr = { x, y }; moved = performance.now(); kick(); };
+const release = () => { ptr = last = null; };
+stage.addEventListener('pointermove', e => {
+  if (booting) return;
+  sweeping = 0;
+  const b = stage.getBoundingClientRect();
+  aim(e.clientX - b.left, e.clientY - b.top);
+  const a = realLinks.indexOf(e.target.closest('a'));
+  invLinks.forEach((l, i) => l.classList.toggle('hov', i === a));
+});
+stage.addEventListener('pointerleave', release);
+stage.addEventListener('pointercancel', release);
+stage.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(); });
+
+/* One pass over the headline, so the effect is seen without a mouse too. */
+const h1 = stage.querySelector(':scope > .wrap h1');
+const sweep = () => {
+  const s = stage.getBoundingClientRect(), b = h1.getBoundingClientRect(), t0 = performance.now(), id = sweeping = t0;
+  const tick = now => {
+    if (sweeping !== id) return;
+    const t = Math.max(0, Math.min(1, (now - t0) / 1100)), e = 1 - (1 - t) ** 3;
+    aim(b.left - s.left - 60 + (Math.min(b.width, 1000) + 120) * e, b.top - s.top + b.height * (.3 + .4 * e));
+    if (t < 1) requestAnimationFrame(tick); else { sweeping = 0; release(); }
+  };
+  requestAnimationFrame(tick);
+};
+
+/* Intro: the headline is sampled into text-mode shade blocks, then resolves to type. */
+const boot = () => {
+  const root = document.documentElement;
+  try { sessionStorage.setItem('fp-boot', '1'); } catch (e) {}
+  if (booting || calm.matches) { root.classList.remove('boot'); return; }
+  booting = true;
+  release();
+  const W = stage.clientWidth, H = stage.clientHeight, s = stage.getBoundingClientRect();
+  const box = h1.getBoundingClientRect(), css = getComputedStyle(h1);
+  const ink = document.createElement('canvas');
+  ink.width = W; ink.height = H;
+  const g = ink.getContext('2d', { willReadFrequently: true });
+  g.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+  if ('letterSpacing' in g) g.letterSpacing = css.letterSpacing;
+  g.textBaseline = 'alphabetic';
+  const node = h1.firstChild, range = document.createRange();
+  for (const m of node.data.matchAll(/\S+/g)) {
+    range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+    const r = range.getBoundingClientRect(), f = g.measureText(m[0]);
+    g.fillText(m[0], r.left - s.left, r.top - s.top + (r.height + f.fontBoundingBoxAscent - f.fontBoundingBoxDescent) / 2);
+  }
+  const cw = W < 600 ? 4 : 8, ch = W < 600 ? 8 : 12;
+  const x0 = Math.max(0, Math.floor(box.left - s.left)), y0 = Math.floor(box.top - s.top) - ch;
+  const bw = Math.min(W - x0, Math.ceil(box.width)), bh = Math.ceil(box.height) + ch * 2;
+  const px = g.getImageData(x0, y0, bw, bh).data, blocks = [];
+  for (let y = 0; y + ch <= bh; y += ch) for (let x = 0; x + cw <= bw; x += cw) {
+    let a = 0;
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) a += px[((y + j) * bw + x + i) * 4 + 3];
+    a /= cw * ch * 255;
+    if (a > .12) { const n = noise(x, y), u = x / bw; blocks.push([x0 + x, y0 + y, Math.min(4, Math.ceil(a * 4.6)), u * 420 + n * 190, 720 + u * 420 + n * 120]); }
+  }
+  const dpr = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas');
+  cv.id = 'boot'; cv.width = W * dpr; cv.height = H * dpr;
+  const k = cv.getContext('2d');
+  k.scale(dpr, dpr);
+  const shade = [0, 1, 2, 3].map(n => {
+    const p = document.createElement('canvas'), q = p.getContext('2d');
+    p.width = p.height = 4; q.fillStyle = '#ffd84d';
+    [[0, 0], [2, 2], [2, 0]].forEach(([x, y], i) => { if (i <= n) q.fillRect(x, y, 2, 2); });
+    return n === 3 ? '#ffd84d' : k.createPattern(p, 'repeat');
+  });
+  stage.append(cv);
+  h1.style.animation = 'none';
+  h1.style.clipPath = 'inset(-10% 100% -10% 0)';
+  let ended = false;
+  const finish = run => {
+    if (ended) return;
+    ended = true;
+    cv.remove(); root.classList.remove('boot');
+    h1.style.animation = h1.style.clipPath = '';
+    booting = false;
+    if (run) sweep();
+  };
+  const t0 = performance.now();
+  const tick = now => {
+    if (ended) return;
+    const t = now - t0;
+    k.clearRect(0, 0, W, H);
+    for (const [x, y, full, on, off] of blocks) {
+      const n = Math.min(full, Math.ceil((t - on) / 45)) - Math.max(0, Math.ceil((t - off) / 45));
+      if (n > 0) { k.fillStyle = shade[n - 1]; k.fillRect(x, y, cw, ch); }
+    }
+    h1.style.clipPath = `inset(-10% ${100 - Math.max(0, Math.min(1, (t - 760) / 430)) * 102}% -10% -2%)`;
+    t < 1500 ? requestAnimationFrame(tick) : finish(true);
+  };
+  requestAnimationFrame(tick);
+  setTimeout(finish, 2600);
+};
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]).then(() => {
+  layout();
+  if (document.documentElement.classList.contains('boot')) boot();
+});
+document.fonts.ready.then(layout);
+new ResizeObserver(layout).observe(stage);
+
+/* Walkthrough: each step lights its own lines in weather.pas. */
+const src = files['weather.pas'].split('\n');
+const at = s => src.findIndex(l => l.includes(s));
+const span = (a, b) => Array.from({ length: at(b) - at(a) + 1 }, (_, i) => at(a) + i);
+const all = (...s) => src.flatMap((l, i) => s.some(x => l.includes(x)) ? [i] : []);
+const marks = {
+  'cli-fp': span('Main := TWeatherCommand', 'Halt(App'),
+  'dotenv-fp': all('Env := TDotEnv', 'Env.Load', 'Env.Get('),
+  'toml-fp': all('ParseTOMLFromFile', "Config.GetString(['api', 'url']", "Config.GetString(['api', 'format']"),
+  'request-fp': [...span('Response := Http', 'RaiseForStatus'), at('Response.Text')],
+  'simplelog-fp': all('TSimpleLog.FileLog', 'Log.Info', 'Log.Error')
+};
+const walk = $('walk'), wcode = $('walk-code');
+wcode.innerHTML = src.map(l => `<span class="ln">${hl(l, lang.pas)}</span>`).join('');
+$('route').innerHTML = route.map(([n, role, why]) => `<li><h3>${role}</h3><p>${esc(why)}</p><a href="${GH + n}">${n}</a></li>`).join('');
+const steps = [...$('route').children], wl = [...wcode.children];
+let active = -1;
+const focusStep = (i, jump) => {
+  if (i === active && !jump) return;
+  active = i;
+  const on = marks[route[i][0]];
+  walk.classList.add('on');
+  $('walk-lib').textContent = route[i][0];
+  wl.forEach((l, j) => l.classList.toggle('lit', on.includes(j)));
+  steps.forEach((s, j) => { s.classList.toggle('now', j === i); s.classList.toggle('past', j < i); });
+  const z = wl[on.at(-1)], end = z.offsetTop + z.offsetHeight, room = wcode.clientHeight;
+  const a = on.map(j => wl[j].offsetTop).find(y => end - y <= room);
+  wcode.scrollTo({ top: (a + end - room) / 2, behavior: jump || calm.matches ? 'auto' : 'smooth' });
+};
+focusStep(0, true);
+new ResizeObserver(() => focusStep(active, true)).observe(wcode);
+const narrow = matchMedia('(max-width:860px)');
+let seen;
+const watch = () => {
+  seen?.disconnect();
+  seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) focusStep(steps.indexOf(e.target)); }), { rootMargin: narrow.matches ? '-68% 0px -31% 0px' : '-50% 0px -49% 0px' });
+  steps.forEach(s => seen.observe(s));
+};
+watch();
+narrow.addEventListener('change', watch);
+$('route').addEventListener('focusin', e => focusStep(steps.indexOf(e.target.closest('li'))));
 }
 </script>
 </body>
