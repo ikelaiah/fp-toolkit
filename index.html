@@ -43,7 +43,7 @@ a{text-underline-offset:.18em}
 .hero a{color:#fff}
 .stage{position:relative;overflow:clip;isolation:isolate;padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) clamp(28px,3.4vw,44px) max(5vw,16px,env(safe-area-inset-left,0px))}
 .stage>.wrap{position:relative;z-index:1}
-.cells{position:absolute;inset:0;z-index:0;margin:0;overflow:hidden;font:14px/22px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#ffffff17;white-space:pre;user-select:none;pointer-events:none}
+.cells{position:absolute;inset:0;z-index:0;margin:0;overflow:hidden;font:14px/22px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#ffffff14;white-space:pre;-webkit-user-select:none;user-select:none;pointer-events:none}
 .inv{position:absolute;inset:0;padding:inherit;z-index:2;background:var(--sun);color:#0a1f8a;pointer-events:none;user-select:none;clip-path:path("M0 0z")}
 .inv .cells{color:#0a1f8a;font-weight:600}
 .hero .inv :is(a,.lede,.facts dt){color:#0a1f8a}
@@ -833,7 +833,7 @@ libs.reduce((s, n) => {
 }, 0);
 const shift = r => (r * 47) % strip.length;
 const CH = 22;
-let CW = 8.4, cols = 0, rows = 0;
+let CW = 8.4, cols = 0, rows = 0, covers = [];
 const layout = () => {
   const probe = document.createElement('span');
   probe.textContent = 'x'.repeat(100);
@@ -845,16 +845,28 @@ const layout = () => {
   const text = Array.from({ length: rows }, (_, r) => { const o = shift(r); return long.slice(o, o + cols); }).join('\n');
   grid.textContent = text;
   inv.querySelector('.cells').textContent = text;
+  const s = stage.getBoundingClientRect(), front = stage.querySelector(':scope > .wrap');
+  covers = [...front.querySelectorAll('h1,.lede,a,.facts')].flatMap(el => {
+    if (!el.matches('h1,.lede')) return [el.getBoundingClientRect()];
+    const t = document.createRange();
+    t.selectNodeContents(el); // line by line, so the space beside short lines stays free
+    return [...t.getClientRects()];
+  }).map(b => [b.left - s.left, b.top - s.top, b.right - s.left, b.bottom - s.top]);
 };
 const noise = (c, r) => { const n = Math.sin(c * 127.1 + r * 311.7) * 43758.5453; return n - Math.floor(n); };
 const lit = new Map();
 let ptr = null, last = null, frame = 0, clip = '', sweeping = 0, booting = false;
-const nameAt = (x, y) => owner[(shift(Math.floor(y / CH)) + Math.floor(x / CW)) % strip.length];
-const stamp = (x, y, now) => {
+const barAt = (x, y) => {
   const r = Math.floor(y / CH), c = Math.floor(x / CW);
-  if (r < 0 || r >= rows || c < 0 || c >= cols) return;
-  const [, at, len] = nameAt(x, y);
-  for (let j = 0; j < len; j++) if (c - at + j >= 0) lit.set(r * 1000 + c - at + j, now + 140 + j * 14);
+  if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
+  const [name, at, len] = owner[(shift(r) + c) % strip.length], from = c - at;
+  const l = from * CW, t = r * CH, e = l + len * CW, b = t + CH;
+  return { name, r, from, len, free: !covers.some(([x0, y0, x1, y1]) => l < x1 && e > x0 && t < y1 && b > y0) };
+};
+const stamp = (x, y, now) => {
+  const bar = barAt(x, y);
+  if (!bar || !(bar.free || sweeping)) return; // only the intro sweep may cross text
+  for (let j = 0; j < bar.len; j++) if (bar.from + j >= 0) lit.set(bar.r * 1000 + bar.from + j, now + 140 + j * 14);
 };
 const draw = now => {
   frame = 0;
@@ -886,10 +898,10 @@ const pick = e => {
   if (booting) return;
   sweeping = 0;
   const b = stage.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  const busy = e.target.closest('a,.lede,.facts'); // leave links and small text alone
-  picked = busy ? '' : nameAt(x, y)[0];
+  const bar = barAt(x, y);
+  picked = bar && bar.free ? bar.name : '';
   stage.style.cursor = picked && e.pointerType !== 'touch' ? 'pointer' : '';
-  busy ? release() : aim(x, y);
+  picked ? aim(x, y) : release();
 };
 const drop = () => { picked = stage.style.cursor = ''; release(); };
 stage.addEventListener('pointermove', pick);
