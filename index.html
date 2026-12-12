@@ -19,7 +19,7 @@ try {
 /* VOICE occasion: the front door of a developer toolkit, confident and practical
    IDEA Free Pascal's blue text-mode IDE, open on a small project built from the libraries
    PICTURE a working IDE window: Run replays a recorded build, menus and tabs respond
-   MOTION the pointer inverts character cells; the headline boots up from shade blocks
+   MOTION the library name under the pointer lights up like a text-mode menu bar; the headline boots up from shade blocks
    COLOUR IDE blue band, white ground, lemon yellow for highlights and the main button
    TYPE IBM Plex Sans 700 + IBM Plex Sans, IBM Plex Mono for code only
    LAYOUT full-width title, facts strip, IDE; then pinned code walkthrough and a list with an example panel */
@@ -45,13 +45,12 @@ a{text-underline-offset:.18em}
 .stage>.wrap{position:relative;z-index:1}
 .cells{position:absolute;inset:0;z-index:0;margin:0;overflow:hidden;font:14px/22px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#ffffff17;white-space:pre;user-select:none;pointer-events:none}
 .inv{position:absolute;inset:0;padding:inherit;z-index:2;background:var(--sun);color:#0a1f8a;pointer-events:none;user-select:none;clip-path:path("M0 0z")}
-.inv .cells{color:#0a1f8a3d}
+.inv .cells{color:#0a1f8a;font-weight:600}
 .hero .inv :is(a,.lede,.facts dt){color:#0a1f8a}
 .inv>.wrap{position:relative;z-index:1}
 .inv .mark i,.inv .btn.main{background:#0a1f8a;border-color:#0a1f8a;color:var(--sun)}
 .inv .btn{border-color:#0a1f8a}
 .inv .facts,.inv .facts div{border-color:#0a1f8a66}
-.inv .hov{text-decoration:underline!important}
 #boot{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
 .boot .stage>.wrap h1{clip-path:inset(-10% 100% -10% 0);animation:boot-safe 0s 3s forwards}
 @keyframes boot-safe{to{clip-path:none}}
@@ -760,7 +759,11 @@ const peek = n => {
   $('peek-copy').textContent = 'Copy';
   cat.querySelectorAll('.row').forEach(r => r.classList.toggle('sel', r.dataset.n === n));
 };
-const overRow = e => { const r = e.target.closest('.row'); if (r) peek(r.dataset.n); };
+let still = []; // where the mouse was when a hero click scrolled here; ignore rows sliding under it
+const overRow = e => {
+  const r = e.target.closest('.row');
+  if (r && !(e.type === 'pointerover' && e.clientX === still[0] && e.clientY === still[1])) peek(r.dataset.n);
+};
 cat.addEventListener('pointerover', overRow);
 cat.addEventListener('focusin', overRow);
 peek('cli-fp');
@@ -808,8 +811,8 @@ copy.addEventListener('click', () => {
   try { navigator.clipboard.writeText(pre.textContent).then(() => done('Copied'), fallback); } catch (e) { fallback(); }
 });
 
-/* Hero: a grid of character cells. The pointer inverts the cells under it, like a
-   text-mode mouse cursor. .inv is an inverted copy of the stage, clipped to lit cells. */
+/* Hero: a grid of library names. The one under the pointer lights up like a selected
+   text-mode menu item, and a click jumps to it. .inv is an inverted copy of the stage, clipped to lit cells. */
 const stage = $('stage');
 const grid = stage.querySelector('.cells');
 const inv = document.createElement('div');
@@ -819,9 +822,16 @@ inv.setAttribute('aria-hidden', 'true');
 inv.append(...[...stage.children].map(n => n.cloneNode(true)));
 inv.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
 stage.append(inv);
-const realLinks = [...stage.querySelectorAll(':scope > .wrap a')], invLinks = [...inv.querySelectorAll('a')];
 
-const strip = groups.flatMap(g => g.libs.map(l => l[0])).join('  ') + '  ';
+const libs = groups.flatMap(g => g.libs.map(l => l[0]));
+const strip = libs.join('  ') + '  ';
+/* For each character of strip: its library, its place in that library's bar, the bar's length. */
+const owner = [];
+libs.reduce((s, n) => {
+  for (let j = 0; j < n.length + 2; j++) owner[(s - 1 + j + strip.length) % strip.length] = [n, j, n.length + 2];
+  return s + n.length + 2;
+}, 0);
+const shift = r => (r * 47) % strip.length;
 const CH = 22;
 let CW = 8.4, cols = 0, rows = 0;
 const layout = () => {
@@ -832,26 +842,24 @@ const layout = () => {
   cols = Math.ceil(stage.clientWidth / CW);
   rows = Math.ceil(stage.clientHeight / CH);
   const long = strip.repeat(Math.ceil(cols / strip.length) + 1);
-  const text = Array.from({ length: rows }, (_, r) => { const o = (r * 47) % strip.length; return long.slice(o, o + cols); }).join('\n');
+  const text = Array.from({ length: rows }, (_, r) => { const o = shift(r); return long.slice(o, o + cols); }).join('\n');
   grid.textContent = text;
   inv.querySelector('.cells').textContent = text;
 };
 const noise = (c, r) => { const n = Math.sin(c * 127.1 + r * 311.7) * 43758.5453; return n - Math.floor(n); };
 const lit = new Map();
-let ptr = null, last = null, moved = 0, frame = 0, clip = '', sweeping = 0, booting = false;
+let ptr = null, last = null, frame = 0, clip = '', sweeping = 0, booting = false;
+const nameAt = (x, y) => owner[(shift(Math.floor(y / CH)) + Math.floor(x / CW)) % strip.length];
 const stamp = (x, y, now) => {
-  const R = Math.max(36, Math.min(48, stage.clientWidth * .1));
-  for (let r = Math.max(0, Math.floor((y - R) / CH)); r <= Math.min(rows - 1, (y + R) / CH); r++)
-    for (let c = Math.max(0, Math.floor((x - R) / CW)); c <= Math.min(cols, (x + R) / CW); c++) {
-      const d = Math.hypot((c + .5) * CW - x, (r + .5) * CH - y) / R, n = noise(c, r);
-      if (d < .9 + n * .1) lit.set(r * 1000 + c, now + 90 + n * 380);
-    }
+  const r = Math.floor(y / CH), c = Math.floor(x / CW);
+  if (r < 0 || r >= rows || c < 0 || c >= cols) return;
+  const [, at, len] = nameAt(x, y);
+  for (let j = 0; j < len; j++) if (c - at + j >= 0) lit.set(r * 1000 + c - at + j, now + 140 + j * 14);
 };
 const draw = now => {
   frame = 0;
-  if (now - moved > 500) release(); // fade out once the pointer rests
   if (ptr) {
-    const from = last || ptr, n = Math.min(12, Math.ceil(Math.hypot(ptr.x - from.x, ptr.y - from.y) / 30)) || 1;
+    const from = last || ptr, n = Math.min(24, Math.ceil(Math.hypot(ptr.x - from.x, ptr.y - from.y) / 20)) || 1;
     for (let i = 1; i <= n; i++) stamp(from.x + (ptr.x - from.x) * i / n, from.y + (ptr.y - from.y) * i / n, now);
     last = ptr;
   }
@@ -871,19 +879,36 @@ const draw = now => {
   if (ptr || lit.size) kick();
 };
 const kick = () => { frame ||= requestAnimationFrame(draw); };
-const aim = (x, y) => { ptr = { x, y }; moved = performance.now(); kick(); };
+const aim = (x, y) => { ptr = { x, y }; kick(); };
 const release = () => { ptr = last = null; };
-stage.addEventListener('pointermove', e => {
+let picked = '';
+const pick = e => {
   if (booting) return;
   sweeping = 0;
-  const b = stage.getBoundingClientRect();
-  aim(e.clientX - b.left, e.clientY - b.top);
-  const a = realLinks.indexOf(e.target.closest('a'));
-  invLinks.forEach((l, i) => l.classList.toggle('hov', i === a));
+  const b = stage.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  const busy = e.target.closest('a,.lede,.facts'); // leave links and small text alone
+  picked = busy ? '' : nameAt(x, y)[0];
+  stage.style.cursor = picked && e.pointerType !== 'touch' ? 'pointer' : '';
+  busy ? release() : aim(x, y);
+};
+const drop = () => { picked = stage.style.cursor = ''; release(); };
+stage.addEventListener('pointermove', pick);
+stage.addEventListener('pointerdown', pick);
+stage.addEventListener('pointerleave', drop);
+stage.addEventListener('pointercancel', drop);
+window.addEventListener('blur', drop);
+stage.addEventListener('pointerup', e => { if (e.pointerType === 'touch') drop(); }); // a tap only lights the name
+stage.addEventListener('click', e => {
+  if (!picked || getSelection().toString()) return;
+  const n = picked;
+  if (q.value) { q.value = ''; q.dispatchEvent(new Event('input')); }
+  still = [e.clientX, e.clientY];
+  const row = cat.querySelector(`[data-n="${n}"]`), eg = row.querySelector('.eg');
+  row.querySelector('a').focus({ preventScroll: true });
+  peek(n);
+  if (eg.offsetParent && eg.getAttribute('aria-expanded') === 'false') eg.click();
+  row.scrollIntoView({ block: 'center' });
 });
-stage.addEventListener('pointerleave', release);
-stage.addEventListener('pointercancel', release);
-stage.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(); });
 
 /* One pass over the headline, so the effect is seen without a mouse too. */
 const h1 = stage.querySelector(':scope > .wrap h1');
