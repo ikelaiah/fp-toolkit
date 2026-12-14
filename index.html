@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FP Toolkit</title>
+<title>FP Toolkit – 14 Open-Source Free Pascal Libraries for Lazarus and FPC</title>
+<link rel="canonical" href="https://ikelaiah.github.io/fp-toolkit/">
 <meta name="description" content="Fourteen open-source Free Pascal libraries for command-line apps, TOML and YAML config, .env files, logging, HTTP, JSON, DuckDB, threads, strings, dates and maths.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -221,6 +222,12 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
 @media(max-width:600px){body{font-size:16px}.ide{box-shadow:6px 6px 0 #00000059;font-size:13px}.menu button{min-height:42px;padding-inline:10px}.menu .wide{display:none}.pop{top:42px}.pop button{min-height:42px}.code{height:320px}.status span:nth-child(n+3):not(#pos){display:none}.grp h3 span{display:block;margin:6px 0 0}.row{grid-template-columns:minmax(0,1fr)}.row p{grid-row:auto}.row .meta{gap:20px}.search,.search input{width:100%}.search kbd{display:none}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cur{animation:none}}
 </style>
+<noscript>
+<style>
+.ide,.run-hint,.walk,.search,.peek,#copy{display:none}
+.lib{grid-template-columns:minmax(0,1fr)}
+</style>
+</noscript>
 </head>
 <body>
 <header class="hero">
@@ -267,7 +274,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
       <div class="status" aria-hidden="true"><span><b>F9</b> Run</span><span><b>/</b> Find a library</span><span id="pos">weather.pas</span></div>
       <div class="sr" role="status" id="say"></div>
     </div>
-    <p class="note">A real program built from cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp. It compiles with FPC 3.2.2 and gets live weather from wttr.in, no API key needed. Press Run to replay the build, or get the <a href="https://github.com/ikelaiah/fp-toolkit/tree/main/example">full source on GitHub</a>.</p>
+    <p class="note">This weather app uses cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp. It compiles with FPC 3.2.2 and gets live weather from wttr.in, no API key needed. <span class="run-hint">Press Run to replay the build. </span>Get the <a href="https://github.com/ikelaiah/fp-toolkit/tree/main/example">full source on GitHub</a>.</p>
   </div></div>
 </header>
 
@@ -299,7 +306,140 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
       </div>
       <div class="lib">
         <div>
-          <div id="cat"></div>
+          <div id="cat">
+            <div class="grp">
+              <h3>Build apps <span>Commands, config, secrets and logs</span></h3>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/cli-fp">cli-fp</a></span>
+                <p>Type-safe framework for command-line apps with subcommands, parameters and built-in help.</p>
+                <span class="meta">
+                  <span class="ver">v1.9.0</span>
+                  <a href="https://ikelaiah.github.io/cli-fp/" aria-label="Docs for cli-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/cli-fp" aria-label="Repository for cli-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/argparser-fp">argparser-fp</a></span>
+                <p>Lightweight, record-based argument parser for small and medium console programs.</p>
+                <span class="meta">
+                  <span class="ver">v0.7.0</span>
+                  <a href="https://github.com/ikelaiah/argparser-fp" aria-label="Repository for argparser-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/toml-fp">toml-fp</a></span>
+                <p>Parse and write TOML config files.</p>
+                <span class="meta">
+                  <span class="ver">v1.2.0</span>
+                  <a href="https://github.com/ikelaiah/toml-fp" aria-label="Repository for toml-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/yaml-fp">yaml-fp</a></span>
+                <p>Read and write YAML 1.2.2 config files with typed lookups and support for anchors and aliases.</p>
+                <span class="meta">
+                  <span class="ver">v1.1.3</span>
+                  <a href="https://ikelaiah.github.io/yaml-fp/" aria-label="Docs for yaml-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/yaml-fp" aria-label="Repository for yaml-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/dotenv-fp">dotenv-fp</a></span>
+                <p>Load .env files with typed getters, validation and interpolation.</p>
+                <span class="meta">
+                  <span class="ver">v1.3.0</span>
+                  <a href="https://github.com/ikelaiah/dotenv-fp" aria-label="Repository for dotenv-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/simplelog-fp">simplelog-fp</a></span>
+                <p>Console and file logging with rotation, in one unit.</p>
+                <span class="meta">
+                  <span class="ver">v1.2.0</span>
+                  <a href="https://github.com/ikelaiah/simplelog-fp" aria-label="Repository for simplelog-fp">Repo</a>
+                </span>
+              </div>
+            </div>
+            <div class="grp">
+              <h3>Data and web <span>HTTP, JSON and analytics</span></h3>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/request-fp">request-fp</a></span>
+                <p>High-level HTTP client with a clean API and no memory leaks.</p>
+                <span class="meta">
+                  <span class="ver">v1.5.1</span>
+                  <a href="https://ikelaiah.github.io/request-fp/" aria-label="Docs for request-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/request-fp" aria-label="Repository for request-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/simplejson-fp">simplejson-fp</a></span>
+                <p>Friendly JSON reading and writing with automatic memory management.</p>
+                <span class="meta">
+                  <span class="ver">v1.1.0</span>
+                  <a href="https://github.com/ikelaiah/simplejson-fp" aria-label="Repository for simplejson-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/duckdb-fp">duckdb-fp</a></span>
+                <p>DuckDB wrapper with easy queries and DataFrame-like results.</p>
+                <span class="meta">
+                  <span class="ver">v1.5.5.1</span>
+                  <a href="https://github.com/ikelaiah/duckdb-fp" aria-label="Repository for duckdb-fp">Repo</a>
+                </span>
+              </div>
+            </div>
+            <div class="grp">
+              <h3>Concurrency <span>Parallel work without the pain</span></h3>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/threadpool-fp">threadpool-fp</a></span>
+                <p>Lightweight thread pool for simple parallel tasks.</p>
+                <span class="meta">
+                  <span class="ver">v0.9.1</span>
+                  <a href="https://ikelaiah.github.io/threadpool-fp/" aria-label="Docs for threadpool-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/threadpool-fp" aria-label="Repository for threadpool-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/threadsafecollections-fp">threadsafecollections-fp</a></span>
+                <p>Thread-safe generic lists, dictionaries and more.</p>
+                <span class="meta">
+                  <span class="ver">v0.8.9</span>
+                  <a href="https://ikelaiah.github.io/threadsafecollections-fp/" aria-label="Docs for threadsafecollections-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/threadsafecollections-fp" aria-label="Repository for threadsafecollections-fp">Repo</a>
+                </span>
+              </div>
+            </div>
+            <div class="grp">
+              <h3>Everyday tools <span>Strings, dates and maths</span></h3>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/stringkit-fp">stringkit-fp</a></span>
+                <p>80+ string operations: case, validation, fuzzy matching, encoding and phonetics.</p>
+                <span class="meta">
+                  <span class="ver">v1.9.3</span>
+                  <a href="https://ikelaiah.github.io/stringkit-fp/" aria-label="Docs for stringkit-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/stringkit-fp" aria-label="Repository for stringkit-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/chronokit-fp">chronokit-fp</a></span>
+                <p>Date and time handling made simple.</p>
+                <span class="meta">
+                  <span class="ver">v1.7.0</span>
+                  <a href="https://ikelaiah.github.io/chronokit-fp/" aria-label="Docs for chronokit-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/chronokit-fp" aria-label="Repository for chronokit-fp">Repo</a>
+                </span>
+              </div>
+              <div class="row">
+                <span class="nm"><a href="https://github.com/ikelaiah/mathlib-fp">mathlib-fp</a></span>
+                <p>Scientific, statistical and engineering maths with no third-party runtime dependencies.</p>
+                <span class="meta">
+                  <span class="ver">v2.17.0</span>
+                  <a href="https://ikelaiah.github.io/mathlib-fp/" aria-label="Docs for mathlib-fp">Docs</a>
+                  <a href="https://github.com/ikelaiah/mathlib-fp" aria-label="Repository for mathlib-fp">Repo</a>
+                </span>
+              </div>
+            </div>
+          </div>
           <p id="none" hidden>No library matches that. Try a broader word, such as “text” or “data”.</p>
         </div>
         <aside class="peek" id="peek" aria-label="Example for the highlighted library">
@@ -322,7 +462,24 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
         <div><h3>Use the Lazarus package</h3><p>Open the <code>.lpk</code> in the library's <code>packages/lazarus</code> or <code>package/lazarus</code> folder, compile it, and add it to your project's required packages. Every library except request-fp ships one.</p></div>
       </div>
       <h3 class="sub">What each library needs</h3>
-      <div class="scroll"><table class="tbl stack"><thead><tr><th>Library</th><th class="num">Files in src</th><th>Unit for uses</th><th>Lazarus package</th><th>Also needs</th></tr></thead><tbody id="needs"></tbody></table></div>
+      <div class="scroll"><table class="tbl stack"><thead><tr><th>Library</th><th class="num">Files in src</th><th>Unit for uses</th><th>Lazarus package</th><th>Also needs</th></tr></thead>
+        <tbody id="needs">
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/cli-fp">cli-fp</a></td><td class="num" data-l="Files in src">13</td><td data-l="Unit for uses"><code>CLI.Application</code> <span class="mute">plus CLI.Command, CLI.Interfaces</span></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/argparser-fp">argparser-fp</a></td><td class="num" data-l="Files in src">2</td><td data-l="Unit for uses"><code>ArgParser</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/toml-fp">toml-fp</a></td><td class="num" data-l="Files in src">4</td><td data-l="Unit for uses"><code>TOML</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/yaml-fp">yaml-fp</a></td><td class="num" data-l="Files in src">10</td><td data-l="Unit for uses"><code>YAML</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs">fcl-json for optional JSON conversion</td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/dotenv-fp">dotenv-fp</a></td><td class="num" data-l="Files in src">1</td><td data-l="Unit for uses"><code>DotEnv</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/simplelog-fp">simplelog-fp</a></td><td class="num" data-l="Files in src">1</td><td data-l="Unit for uses"><code>SimpleLog</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/request-fp">request-fp</a></td><td class="num" data-l="Files in src">2</td><td data-l="Unit for uses"><code>Request</code></td><td data-l="Lazarus package">No</td><td data-l="Also needs">OpenSSL, for HTTPS only</td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/simplejson-fp">simplejson-fp</a></td><td class="num" data-l="Files in src">7</td><td data-l="Unit for uses"><code>SimpleJSON</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/duckdb-fp">duckdb-fp</a></td><td class="num" data-l="Files in src">4</td><td data-l="Unit for uses"><code>DuckDB.Wrapper</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs">The DuckDB library (DLL or .so) on your program's path</td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/threadpool-fp">threadpool-fp</a></td><td class="num" data-l="Files in src">5</td><td data-l="Unit for uses"><code>ThreadPool.Simple</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs">cthreads first in uses on Linux and macOS</td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/threadsafecollections-fp">threadsafecollections-fp</a></td><td class="num" data-l="Files in src">7</td><td data-l="Unit for uses"><code>ThreadSafeCollections.List</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs">cthreads first in uses on Linux and macOS</td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/stringkit-fp">stringkit-fp</a></td><td class="num" data-l="Files in src">22</td><td data-l="Unit for uses"><code>StringKit</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/chronokit-fp">chronokit-fp</a></td><td class="num" data-l="Files in src">9</td><td data-l="Unit for uses"><code>ChronoKit</code></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+          <tr><td data-l="Library"><a href="https://github.com/ikelaiah/mathlib-fp">mathlib-fp</a></td><td class="num" data-l="Files in src">56</td><td data-l="Unit for uses"><code>AlgebraLib.DenseMatrices</code> <span class="mute">one unit per area</span></td><td data-l="Lazarus package">Yes</td><td data-l="Also needs"><span class="mute">Nothing else</span></td></tr>
+        </tbody>
+      </table></div>
       <h3 class="sub">Example: build the weather program</h3>
         <div class="term">
           <div class="bar"><span>terminal</span><button type="button" id="copy">Copy</button></div>
@@ -369,44 +526,6 @@ fpc "-Fu../../cli-fp/src" "-Fu../../toml-fp/src" "-Fu../../dotenv-fp/src" "-Fu..
 <script>
 {
 const GH = 'https://github.com/ikelaiah/';
-const groups = [
-  { name: 'Build apps', sub: 'Commands, config, secrets and logs', libs: [
-    ['cli-fp', 'v1.9.0', 'Type-safe framework for command-line apps with subcommands, parameters and built-in help.', 1],
-    ['argparser-fp', 'v0.7.0', 'Lightweight, record-based argument parser for small and medium console programs.', 0],
-    ['toml-fp', 'v1.2.0', 'Parse and write TOML config files.', 0],
-    ['yaml-fp', 'v1.1.3', 'Read and write YAML 1.2.2 config files with typed lookups and support for anchors and aliases.', 1],
-    ['dotenv-fp', 'v1.3.0', 'Load .env files with typed getters, validation and interpolation.', 0],
-    ['simplelog-fp', 'v1.2.0', 'Console and file logging with rotation, in one unit.', 0]]},
-  { name: 'Data and web', sub: 'HTTP, JSON and analytics', libs: [
-    ['request-fp', 'v1.5.1', 'High-level HTTP client with a clean API and no memory leaks.', 1],
-    ['simplejson-fp', 'v1.1.0', 'Friendly JSON reading and writing with automatic memory management.', 0],
-    ['duckdb-fp', 'v1.5.5.1', 'DuckDB wrapper with easy queries and DataFrame-like results.', 0]]},
-  { name: 'Concurrency', sub: 'Parallel work without the pain', libs: [
-    ['threadpool-fp', 'v0.9.1', 'Lightweight thread pool for simple parallel tasks.', 1],
-    ['threadsafecollections-fp', 'v0.8.9', 'Thread-safe generic lists, dictionaries and more.', 1]]},
-  { name: 'Everyday tools', sub: 'Strings, dates and maths', libs: [
-    ['stringkit-fp', 'v1.9.3', '80+ string operations: case, validation, fuzzy matching, encoding and phonetics.', 1],
-    ['chronokit-fp', 'v1.7.0', 'Date and time handling made simple.', 1],
-    ['mathlib-fp', 'v2.17.0', 'Scientific, statistical and engineering maths with no third-party runtime dependencies.', 1]]}
-];
-
-const needs = [
-  ['cli-fp', 13, 'CLI.Application', 'plus CLI.Command, CLI.Interfaces', 1, ''],
-  ['argparser-fp', 2, 'ArgParser', '', 1, ''],
-  ['toml-fp', 4, 'TOML', '', 1, ''],
-  ['yaml-fp', 10, 'YAML', '', 1, 'fcl-json for optional JSON conversion'],
-  ['dotenv-fp', 1, 'DotEnv', '', 1, ''],
-  ['simplelog-fp', 1, 'SimpleLog', '', 1, ''],
-  ['request-fp', 2, 'Request', '', 0, 'OpenSSL, for HTTPS only'],
-  ['simplejson-fp', 7, 'SimpleJSON', '', 1, ''],
-  ['duckdb-fp', 4, 'DuckDB.Wrapper', '', 1, 'The DuckDB library (DLL or .so) on your program\'s path'],
-  ['threadpool-fp', 5, 'ThreadPool.Simple', '', 1, 'cthreads first in uses on Linux and macOS'],
-  ['threadsafecollections-fp', 7, 'ThreadSafeCollections.List', '', 1, 'cthreads first in uses on Linux and macOS'],
-  ['stringkit-fp', 22, 'StringKit', '', 1, ''],
-  ['chronokit-fp', 9, 'ChronoKit', '', 1, ''],
-  ['mathlib-fp', 56, 'AlgebraLib.DenseMatrices', 'one unit per area', 1, '']
-];
-
 const route = [
   ['cli-fp', 'Read the command line', 'Declare a --city option once and get parsing, validation and a help screen.'],
   ['dotenv-fp', 'Fall back to .env', 'No --city given? Read WEATHER_CITY, with a default if that is missing too.'],
@@ -726,11 +845,24 @@ document.addEventListener('keydown', e => {
 });
 
 const cat = document.getElementById('cat');
-cat.innerHTML = groups.map(g => `<div class="grp"><h3>${g.name}<span>${g.sub}</span></h3><div>${g.libs.map(([n, v, d, docs]) =>
-  `<div class="row" data-n="${n}" data-s="${esc((n + ' ' + d + ' ' + g.name + ' ' + g.sub).toLowerCase())}"><span class="nm"><a href="${GH + n}">${n}</a></span><p>${esc(d)}</p><span class="meta">${v ? `<span class="ver">${v}</span>` : ''}${docs ? `<a href="https://ikelaiah.github.io/${n}/">Docs</a>` : ''}<a href="${GH + n}">Repo</a><button type="button" class="eg" aria-expanded="false">Example</button></span></div>`).join('')}</div></div>`).join('');
+const libs = [];
+for (const group of cat.children) {
+  const heading = group.querySelector('h3').textContent;
+  for (const row of group.querySelectorAll('.row')) {
+    const name = row.querySelector('.nm a').textContent;
+    libs.push(name);
+    row.dataset.n = name;
+    row.dataset.s = [name, row.querySelector('p').textContent, heading].join(' ').toLowerCase();
 
-document.getElementById('needs').innerHTML = needs.map(([n, f, u, note, pkg, extra]) =>
-  `<tr><td data-l="Library"><a href="${GH + n}">${n}</a></td><td class="num" data-l="Files in src">${f}</td><td data-l="Unit for uses"><code>${esc(u)}</code>${note ? ` <span class="mute">${esc(note)}</span>` : ''}</td><td data-l="Lazarus package">${pkg ? 'Yes' : 'No'}</td><td data-l="Also needs">${extra ? esc(extra) : '<span class="mute">Nothing else</span>'}</td></tr>`).join('');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'eg';
+    button.textContent = 'Example';
+    button.setAttribute('aria-label', 'Example for ' + name);
+    button.setAttribute('aria-expanded', 'false');
+    row.querySelector('.meta').append(button);
+  }
+}
 
 /* Example panel: every snippet was compiled with FPC 3.2.2, and the results are recorded. */
 const exCode = n => { const [u, v, b] = examples[n]; return `uses ${u};\n${v ? `\nvar ${v}\n` : ''}\n${b}`; };
@@ -810,7 +942,6 @@ inv.append(...[...stage.children].map(n => n.cloneNode(true)));
 inv.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
 stage.append(inv);
 
-const libs = groups.flatMap(g => g.libs.map(l => l[0]));
 const strip = libs.join('  ') + '  ';
 /* For each character of strip: its library, its place in that library's bar, the bar's length. */
 const owner = [];

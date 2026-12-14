@@ -1,6 +1,6 @@
 # Weather example
 
-A small command-line program built from five FP Toolkit libraries: cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp. It prints the current weather from [wttr.in](https://wttr.in), which needs no API key.
+This command-line program prints the current weather from [wttr.in](https://wttr.in) without an API key. It combines five libraries from [FP Toolkit](https://ikelaiah.github.io/fp-toolkit/) — cli-fp, toml-fp, dotenv-fp, simplelog-fp and request-fp.
 
 ## Build and run
 
