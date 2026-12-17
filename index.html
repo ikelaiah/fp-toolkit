@@ -323,7 +323,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
                 <span class="nm"><a href="https://github.com/ikelaiah/argparser-fp">argparser-fp</a></span>
                 <p>Lightweight, record-based argument parser for small and medium console programs.</p>
                 <span class="meta">
-                  <span class="ver">v0.7.0</span>
+                  <span class="ver">v0.8.0</span>
                   <a href="https://github.com/ikelaiah/argparser-fp" aria-label="Repository for argparser-fp">Repo</a>
                 </span>
               </div>
@@ -376,7 +376,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
                 <span class="nm"><a href="https://github.com/ikelaiah/simplejson-fp">simplejson-fp</a></span>
                 <p>Friendly JSON reading and writing with automatic memory management.</p>
                 <span class="meta">
-                  <span class="ver">v1.1.0</span>
+                  <span class="ver">v1.2.0</span>
                   <a href="https://github.com/ikelaiah/simplejson-fp" aria-label="Repository for simplejson-fp">Repo</a>
                 </span>
               </div>
@@ -425,7 +425,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid #ffffff40;font-size
                 <span class="nm"><a href="https://github.com/ikelaiah/chronokit-fp">chronokit-fp</a></span>
                 <p>Date and time handling made simple.</p>
                 <span class="meta">
-                  <span class="ver">v1.7.0</span>
+                  <span class="ver">v1.7.1</span>
                   <a href="https://ikelaiah.github.io/chronokit-fp/" aria-label="Docs for chronokit-fp">Docs</a>
                   <a href="https://github.com/ikelaiah/chronokit-fp" aria-label="Repository for chronokit-fp">Repo</a>
                 </span>
@@ -548,7 +548,7 @@ const examples = {
   "threadpool-fp": ["ThreadPool.Simple", "Squares: array[1..6] of Integer;\n    Letters, I: Integer;", "ParallelFor(1, 6, @Square);\nfor I := 1 to 6 do Write(Squares[I], ' ');\nWriteLn;\nParallelForEach(['apple', 'kiwi', 'fig'], @CountLetters);\nWriteLn('Letters: ', Letters);", "./demo", "1 4 9 16 25 36\nLetters: 12", "Square and CountLetters are your own procedures. Square sets Squares[Index] := Index * Index. CountLetters adds Length(Item) to Letters with InterlockedExchangeAdd. Both calls wait until every item is done."],
   "threadsafecollections-fp": ["ThreadSafeCollections.List", "Numbers: specialize TThreadSafeList<Integer>;\n    Number: Integer;", "Numbers := specialize TThreadSafeList<Integer>.Create(@IntegerComparer);\nNumbers.AddRange([30, 10, 20]);\nNumbers.Sort;\nfor Number in Numbers do Write(Number, ' ');", "./demo", "10 20 30", ""],
   "stringkit-fp": ["StringKit", "", "WriteLn(TStringKit.ToSnakeCase('HelloWorld'));\nWriteLn(TStringKit.LevenshteinDistance('kitten', 'sitting'));", "./demo", "hello_world\n3", "The 3 is the edit distance between the two words."],
-  "chronokit-fp": ["ChronoKit", "Due: TDateTime;", "Due := TChronoKit.AddBusinessDays(EncodeDate(2026, 12, 11), 5);\nWriteLn(TChronoKit.FormatDateTime(Due, 'yyyy-mm-dd'));", "./demo", "2026-12-18", "Five working days after Friday 11 December 2026."],
+  "chronokit-fp": ["SysUtils, ChronoKit", "Due: TDateTime;", "Due := TChronoKit.AddBusinessDays(EncodeDate(2026, 12, 11), 5);\nWriteLn(TChronoKit.FormatDateTime(Due, 'yyyy-mm-dd'));", "./demo", "2026-12-18", "Five working days after Friday 11 December 2026."],
   "mathlib-fp": ["AlgebraLib.DenseMatrices, AlgebraLib.DenseSolvers", "A, B, X: IDenseDoubleMatrix;", "A := TDenseDoubleMatrix.FromArray([[2.0, 1.0], [1.0, 3.0]]);\nB := TDenseDoubleMatrix.FromArray([[3.0], [5.0]]);\nX := Solve(A, B);\nWriteLn(X[0, 0]:0:2, ' ', X[1, 0]:0:2);", "./demo", "0.80 1.40", "Solves 2x + y = 3 and x + 3y = 5."]
 };
 
